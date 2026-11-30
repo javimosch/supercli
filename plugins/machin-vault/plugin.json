@@ -1,0 +1,226 @@
+{
+  "name": "machin-vault",
+  "version": "0.1.0",
+  "description": "Self-hosted backups for files and databases with a JSON CLI. WARNING: v0.3.0 can silently skip changes in directory targets",
+  "source": "https://github.com/javimosch/machin-vault",
+  "checks": [
+    {
+      "type": "binary",
+      "name": "machin-vault"
+    }
+  ],
+  "install_guidance": {
+    "plugin": "machin-vault",
+    "binary": "machin-vault",
+    "check": "machin-vault help-json",
+    "install_steps": [
+      "curl -fsSLO https://github.com/javimosch/machin-vault/releases/latest/download/machin-vault-linux-x86_64",
+      "mkdir -p ~/.local/bin && install -m 755 machin-vault-linux-x86_64 ~/.local/bin/machin-vault",
+      "Verify: machin-vault help-json",
+      "supercli plugins install ./plugins/machin-vault --on-conflict replace --json"
+    ],
+    "note": "Linux x86_64, static. v0.3.0 release has no checksum file. Sends anonymous telemetry; set DO_NOT_TRACK=1 to disable."
+  },
+  "learn": {
+    "file": "skills/quickstart/SKILL.md"
+  },
+  "commands": [
+    {
+      "namespace": "machin-vault",
+      "resource": "self",
+      "action": "help",
+      "description": "Command catalog and version (JSON)",
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "machin-vault",
+        "baseArgs": [
+          "help-json"
+        ],
+        "cwd": "invoke_cwd",
+        "timeout_ms": 60000,
+        "missingDependencyHelp": "Install machin-vault: see 'supercli plugins learn machin-vault'"
+      },
+      "args": []
+    },
+    {
+      "namespace": "machin-vault",
+      "resource": "self",
+      "action": "guide",
+      "description": "Show the operator manual",
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "machin-vault",
+        "baseArgs": [
+          "guide"
+        ],
+        "cwd": "invoke_cwd",
+        "timeout_ms": 60000,
+        "missingDependencyHelp": "Install machin-vault: see 'supercli plugins learn machin-vault'"
+      },
+      "args": []
+    },
+    {
+      "namespace": "machin-vault",
+      "resource": "backup",
+      "action": "list",
+      "description": "List targets and versions",
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "machin-vault",
+        "baseArgs": [
+          "list"
+        ],
+        "cwd": "invoke_cwd",
+        "timeout_ms": 60000,
+        "missingDependencyHelp": "Install machin-vault: see 'supercli plugins learn machin-vault'",
+        "positionalArgs": [
+          "target"
+        ]
+      },
+      "args": [
+        {
+          "name": "target",
+          "type": "string",
+          "required": false,
+          "description": "target",
+          "positional": true
+        },
+        {
+          "name": "config",
+          "type": "string",
+          "required": true,
+          "description": "Path to vault.json"
+        }
+      ]
+    },
+    {
+      "namespace": "machin-vault",
+      "resource": "backup",
+      "action": "run",
+      "description": "Back up one target, or all. See directory-target warning",
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "machin-vault",
+        "baseArgs": [
+          "backup"
+        ],
+        "cwd": "invoke_cwd",
+        "timeout_ms": 180000,
+        "missingDependencyHelp": "Install machin-vault: see 'supercli plugins learn machin-vault'",
+        "positionalArgs": [
+          "target"
+        ]
+      },
+      "args": [
+        {
+          "name": "target",
+          "type": "string",
+          "required": false,
+          "description": "target",
+          "positional": true
+        },
+        {
+          "name": "config",
+          "type": "string",
+          "required": true,
+          "description": "Path to vault.json"
+        }
+      ]
+    },
+    {
+      "namespace": "machin-vault",
+      "resource": "backup",
+      "action": "unpack",
+      "description": "Decrypt and decompress the latest version into a directory",
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "machin-vault",
+        "baseArgs": [
+          "unpack"
+        ],
+        "cwd": "invoke_cwd",
+        "timeout_ms": 180000,
+        "missingDependencyHelp": "Install machin-vault: see 'supercli plugins learn machin-vault'",
+        "positionalArgs": [
+          "target"
+        ]
+      },
+      "args": [
+        {
+          "name": "target",
+          "type": "string",
+          "required": true,
+          "description": "target",
+          "positional": true
+        },
+        {
+          "name": "config",
+          "type": "string",
+          "required": true,
+          "description": "Path to vault.json"
+        },
+        {
+          "name": "to",
+          "type": "string",
+          "required": true,
+          "description": "Output directory"
+        }
+      ]
+    },
+    {
+      "namespace": "machin-vault",
+      "resource": "backup",
+      "action": "restore",
+      "description": "DESTRUCTIVE: restore over live data; needs --yes. Only when a human asks",
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "machin-vault",
+        "baseArgs": [
+          "restore"
+        ],
+        "cwd": "invoke_cwd",
+        "timeout_ms": 180000,
+        "missingDependencyHelp": "Install machin-vault: see 'supercli plugins learn machin-vault'",
+        "positionalArgs": [
+          "target"
+        ]
+      },
+      "args": [
+        {
+          "name": "target",
+          "type": "string",
+          "required": true,
+          "description": "target",
+          "positional": true
+        },
+        {
+          "name": "config",
+          "type": "string",
+          "required": true,
+          "description": "Path to vault.json"
+        },
+        {
+          "name": "yes",
+          "type": "string",
+          "required": true,
+          "description": "Confirm overwrite"
+        }
+      ]
+    },
+    {
+      "namespace": "machin-vault",
+      "resource": "_",
+      "action": "_",
+      "description": "Passthrough to machin-vault CLI (includes destructive restore)",
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "machin-vault",
+        "passthrough": true,
+        "cwd": "invoke_cwd",
+        "timeout_ms": 60000,
+        "missingDependencyHelp": "Install machin-vault: see 'supercli plugins learn machin-vault'"
+      },
+      "args": []
+    }
+  ]
+}

@@ -1,0 +1,250 @@
+{
+  "name": "memgraph",
+  "version": "0.1.0",
+  "description": "Durable memory and skill graph for AI agents: save, recall and read memories, and recommend skills for a task",
+  "source": "https://github.com/javimosch/memgraph",
+  "checks": [
+    {
+      "type": "binary",
+      "name": "memgraph"
+    }
+  ],
+  "install_guidance": {
+    "plugin": "memgraph",
+    "binary": "memgraph",
+    "check": "memgraph --version",
+    "install_steps": [
+      "curl -fsSLO https://github.com/javimosch/memgraph/releases/latest/download/memgraph",
+      "curl -fsSLO https://github.com/javimosch/memgraph/releases/latest/download/memgraph.sha256",
+      "sha256sum -c memgraph.sha256",
+      "mkdir -p ~/.local/bin && install -m 755 memgraph ~/.local/bin/memgraph",
+      "Verify: memgraph --version",
+      "supercli plugins install ./plugins/memgraph --on-conflict replace --json"
+    ],
+    "note": "Release binary is Linux x86_64, dynamically linked."
+  },
+  "learn": {
+    "file": "skills/quickstart/SKILL.md"
+  },
+  "commands": [
+    {
+      "namespace": "memgraph",
+      "resource": "self",
+      "action": "version",
+      "description": "Print memgraph version",
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "memgraph",
+        "baseArgs": [
+          "--version"
+        ],
+        "cwd": "invoke_cwd",
+        "timeout_ms": 60000,
+        "missingDependencyHelp": "Install memgraph: see 'supercli plugins learn memgraph'"
+      },
+      "args": []
+    },
+    {
+      "namespace": "memgraph",
+      "resource": "self",
+      "action": "guide",
+      "description": "Show the embedded guide",
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "memgraph",
+        "baseArgs": [
+          "guide"
+        ],
+        "cwd": "invoke_cwd",
+        "timeout_ms": 60000,
+        "missingDependencyHelp": "Install memgraph: see 'supercli plugins learn memgraph'"
+      },
+      "args": []
+    },
+    {
+      "namespace": "memgraph",
+      "resource": "memory",
+      "action": "recall",
+      "description": "Search memories (JSON)",
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "memgraph",
+        "baseArgs": [
+          "recall"
+        ],
+        "cwd": "invoke_cwd",
+        "timeout_ms": 60000,
+        "missingDependencyHelp": "Install memgraph: see 'supercli plugins learn memgraph'",
+        "positionalArgs": [
+          "query"
+        ],
+        "jsonFlag": "--json"
+      },
+      "args": [
+        {
+          "name": "query",
+          "type": "string",
+          "required": true,
+          "description": "query",
+          "positional": true
+        },
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Project scope"
+        }
+      ]
+    },
+    {
+      "namespace": "memgraph",
+      "resource": "memory",
+      "action": "read",
+      "description": "Read a memory or section by id[/slug]",
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "memgraph",
+        "baseArgs": [
+          "read"
+        ],
+        "cwd": "invoke_cwd",
+        "timeout_ms": 60000,
+        "missingDependencyHelp": "Install memgraph: see 'supercli plugins learn memgraph'",
+        "positionalArgs": [
+          "id"
+        ]
+      },
+      "args": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "id",
+          "positional": true
+        },
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Project scope"
+        }
+      ]
+    },
+    {
+      "namespace": "memgraph",
+      "resource": "memory",
+      "action": "list",
+      "description": "List memories (JSON)",
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "memgraph",
+        "baseArgs": [
+          "list"
+        ],
+        "cwd": "invoke_cwd",
+        "timeout_ms": 60000,
+        "missingDependencyHelp": "Install memgraph: see 'supercli plugins learn memgraph'",
+        "jsonFlag": "--json"
+      },
+      "args": [
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Project scope"
+        }
+      ]
+    },
+    {
+      "namespace": "memgraph",
+      "resource": "memory",
+      "action": "save",
+      "description": "Save a memory (writes to the store)",
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "memgraph",
+        "baseArgs": [
+          "remember",
+          "-y"
+        ],
+        "cwd": "invoke_cwd",
+        "timeout_ms": 60000,
+        "missingDependencyHelp": "Install memgraph: see 'supercli plugins learn memgraph'",
+        "positionalArgs": [
+          "text"
+        ]
+      },
+      "args": [
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "description": "text",
+          "positional": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "required": true,
+          "description": "user|feedback|project|reference"
+        },
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Project scope"
+        },
+        {
+          "name": "tags",
+          "type": "string",
+          "required": false,
+          "description": "Comma-separated tags"
+        }
+      ]
+    },
+    {
+      "namespace": "memgraph",
+      "resource": "skill",
+      "action": "recommend",
+      "description": "Rank skills for a task (JSON)",
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "memgraph",
+        "baseArgs": [
+          "recommend"
+        ],
+        "cwd": "invoke_cwd",
+        "timeout_ms": 60000,
+        "missingDependencyHelp": "Install memgraph: see 'supercli plugins learn memgraph'",
+        "positionalArgs": [
+          "task"
+        ],
+        "jsonFlag": "--json"
+      },
+      "args": [
+        {
+          "name": "task",
+          "type": "string",
+          "required": true,
+          "description": "task",
+          "positional": true
+        }
+      ]
+    },
+    {
+      "namespace": "memgraph",
+      "resource": "_",
+      "action": "_",
+      "description": "Passthrough to memgraph CLI",
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "memgraph",
+        "passthrough": true,
+        "cwd": "invoke_cwd",
+        "timeout_ms": 60000,
+        "missingDependencyHelp": "Install memgraph: see 'supercli plugins learn memgraph'"
+      },
+      "args": []
+    }
+  ]
+}

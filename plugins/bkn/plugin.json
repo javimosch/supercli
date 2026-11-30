@@ -1,0 +1,298 @@
+{
+  "name": "bkn",
+  "version": "0.1.0",
+  "description": "Single-binary backend core over SQLite: documents, key-value, auth, files, events and cron from the CLI",
+  "source": "https://github.com/javimosch/bkn",
+  "checks": [
+    {
+      "type": "binary",
+      "name": "bkn"
+    }
+  ],
+  "install_guidance": {
+    "plugin": "bkn",
+    "binary": "bkn",
+    "check": "bkn version",
+    "install_steps": [
+      "curl -fsSLO https://github.com/javimosch/bkn/releases/latest/download/bkn",
+      "curl -fsSLO https://github.com/javimosch/bkn/releases/latest/download/bkn.sha256",
+      "sha256sum -c bkn.sha256",
+      "mkdir -p ~/.local/bin && install -m 755 bkn ~/.local/bin/bkn",
+      "Verify: bkn version",
+      "supercli plugins install ./plugins/bkn --on-conflict replace --json"
+    ],
+    "note": "Linux x86_64, statically linked."
+  },
+  "learn": {
+    "file": "skills/quickstart/SKILL.md"
+  },
+  "commands": [
+    {
+      "namespace": "bkn",
+      "resource": "self",
+      "action": "version",
+      "description": "Print bkn version",
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "bkn",
+        "baseArgs": [
+          "version"
+        ],
+        "cwd": "invoke_cwd",
+        "timeout_ms": 60000,
+        "missingDependencyHelp": "Install bkn: see 'supercli plugins learn bkn'"
+      },
+      "args": []
+    },
+    {
+      "namespace": "bkn",
+      "resource": "self",
+      "action": "help",
+      "description": "Command catalog (JSON)",
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "bkn",
+        "baseArgs": [
+          "help-json"
+        ],
+        "cwd": "invoke_cwd",
+        "timeout_ms": 60000,
+        "missingDependencyHelp": "Install bkn: see 'supercli plugins learn bkn'"
+      },
+      "args": []
+    },
+    {
+      "namespace": "bkn",
+      "resource": "store",
+      "action": "collections",
+      "description": "List collections",
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "bkn",
+        "baseArgs": [
+          "store",
+          "collections"
+        ],
+        "cwd": "invoke_cwd",
+        "timeout_ms": 60000,
+        "missingDependencyHelp": "Install bkn: see 'supercli plugins learn bkn'"
+      },
+      "args": []
+    },
+    {
+      "namespace": "bkn",
+      "resource": "store",
+      "action": "create",
+      "description": "Create a collection (ns/name)",
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "bkn",
+        "baseArgs": [
+          "store",
+          "create"
+        ],
+        "cwd": "invoke_cwd",
+        "timeout_ms": 60000,
+        "missingDependencyHelp": "Install bkn: see 'supercli plugins learn bkn'",
+        "positionalArgs": [
+          "ref"
+        ]
+      },
+      "args": [
+        {
+          "name": "ref",
+          "type": "string",
+          "required": true,
+          "description": "ref",
+          "positional": true
+        }
+      ]
+    },
+    {
+      "namespace": "bkn",
+      "resource": "store",
+      "action": "put",
+      "description": "Write a document",
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "bkn",
+        "baseArgs": [
+          "store",
+          "put"
+        ],
+        "cwd": "invoke_cwd",
+        "timeout_ms": 60000,
+        "missingDependencyHelp": "Install bkn: see 'supercli plugins learn bkn'",
+        "positionalArgs": [
+          "ref"
+        ]
+      },
+      "args": [
+        {
+          "name": "ref",
+          "type": "string",
+          "required": true,
+          "description": "ref",
+          "positional": true
+        },
+        {
+          "name": "data",
+          "type": "string",
+          "required": true,
+          "description": "JSON document"
+        }
+      ]
+    },
+    {
+      "namespace": "bkn",
+      "resource": "store",
+      "action": "find",
+      "description": "Find a document by predicate",
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "bkn",
+        "baseArgs": [
+          "store",
+          "find"
+        ],
+        "cwd": "invoke_cwd",
+        "timeout_ms": 60000,
+        "missingDependencyHelp": "Install bkn: see 'supercli plugins learn bkn'",
+        "positionalArgs": [
+          "ref"
+        ]
+      },
+      "args": [
+        {
+          "name": "ref",
+          "type": "string",
+          "required": true,
+          "description": "ref",
+          "positional": true
+        },
+        {
+          "name": "where",
+          "type": "string",
+          "required": true,
+          "description": "field=value"
+        }
+      ]
+    },
+    {
+      "namespace": "bkn",
+      "resource": "store",
+      "action": "list",
+      "description": "List documents",
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "bkn",
+        "baseArgs": [
+          "store",
+          "list"
+        ],
+        "cwd": "invoke_cwd",
+        "timeout_ms": 60000,
+        "missingDependencyHelp": "Install bkn: see 'supercli plugins learn bkn'",
+        "positionalArgs": [
+          "ref"
+        ]
+      },
+      "args": [
+        {
+          "name": "ref",
+          "type": "string",
+          "required": true,
+          "description": "ref",
+          "positional": true
+        },
+        {
+          "name": "limit",
+          "type": "string",
+          "required": false,
+          "description": "limit"
+        }
+      ]
+    },
+    {
+      "namespace": "bkn",
+      "resource": "kv",
+      "action": "get",
+      "description": "Read a setting",
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "bkn",
+        "baseArgs": [
+          "kv",
+          "get"
+        ],
+        "cwd": "invoke_cwd",
+        "timeout_ms": 60000,
+        "missingDependencyHelp": "Install bkn: see 'supercli plugins learn bkn'",
+        "positionalArgs": [
+          "key"
+        ]
+      },
+      "args": [
+        {
+          "name": "key",
+          "type": "string",
+          "required": true,
+          "description": "key",
+          "positional": true
+        }
+      ]
+    },
+    {
+      "namespace": "bkn",
+      "resource": "kv",
+      "action": "set",
+      "description": "Write a setting",
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "bkn",
+        "baseArgs": [
+          "kv",
+          "set"
+        ],
+        "cwd": "invoke_cwd",
+        "timeout_ms": 60000,
+        "missingDependencyHelp": "Install bkn: see 'supercli plugins learn bkn'",
+        "positionalArgs": [
+          "key",
+          "value"
+        ]
+      },
+      "args": [
+        {
+          "name": "key",
+          "type": "string",
+          "required": true,
+          "description": "key",
+          "positional": true
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "value",
+          "positional": true
+        }
+      ]
+    },
+    {
+      "namespace": "bkn",
+      "resource": "_",
+      "action": "_",
+      "description": "Passthrough to bkn CLI (includes delete, serve and script commands)",
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "bkn",
+        "passthrough": true,
+        "cwd": "invoke_cwd",
+        "timeout_ms": 60000,
+        "missingDependencyHelp": "Install bkn: see 'supercli plugins learn bkn'"
+      },
+      "args": []
+    }
+  ]
+}

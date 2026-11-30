@@ -1,0 +1,136 @@
+{
+  "name": "skleaks",
+  "version": "0.1.0",
+  "description": "Offline scanner for secrets leaked in agent skill folders, with JSON reports",
+  "source": "https://github.com/javimosch/skleaks",
+  "checks": [
+    {
+      "type": "binary",
+      "name": "skleaks"
+    }
+  ],
+  "install_guidance": {
+    "plugin": "skleaks",
+    "binary": "skleaks",
+    "check": "skleaks version",
+    "install_steps": [
+      "curl -fsSLO https://github.com/javimosch/skleaks/releases/latest/download/skleaks-linux-x86_64",
+      "curl -fsSLO https://github.com/javimosch/skleaks/releases/latest/download/skleaks-linux-x86_64.sha256",
+      "sha256sum -c skleaks-linux-x86_64.sha256",
+      "mkdir -p ~/.local/bin && install -m 755 skleaks-linux-x86_64 ~/.local/bin/skleaks",
+      "Verify: skleaks version",
+      "supercli plugins install ./plugins/skleaks --on-conflict replace --json"
+    ],
+    "note": "Linux x86_64, statically linked."
+  },
+  "learn": {
+    "file": "skills/quickstart/SKILL.md"
+  },
+  "commands": [
+    {
+      "namespace": "skleaks",
+      "resource": "self",
+      "action": "version",
+      "description": "Print skleaks version",
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "skleaks",
+        "baseArgs": [
+          "version"
+        ],
+        "cwd": "invoke_cwd",
+        "timeout_ms": 60000,
+        "missingDependencyHelp": "Install skleaks: see 'supercli plugins learn skleaks'"
+      },
+      "args": []
+    },
+    {
+      "namespace": "skleaks",
+      "resource": "skills",
+      "action": "scan",
+      "description": "Scan skill folders; findings do not fail the command (--fail-on never)",
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "skleaks",
+        "baseArgs": [
+          "scan",
+          "--fail-on",
+          "never"
+        ],
+        "cwd": "invoke_cwd",
+        "timeout_ms": 180000,
+        "missingDependencyHelp": "Install skleaks: see 'supercli plugins learn skleaks'"
+      },
+      "args": [
+        {
+          "name": "path",
+          "type": "string",
+          "required": false,
+          "description": "Directory to scan; default is the known skill roots"
+        },
+        {
+          "name": "min-severity",
+          "type": "string",
+          "required": false,
+          "description": "low|medium|high"
+        }
+      ]
+    },
+    {
+      "namespace": "skleaks",
+      "resource": "skills",
+      "action": "roots",
+      "description": "Show which folders would be scanned",
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "skleaks",
+        "baseArgs": [
+          "roots"
+        ],
+        "cwd": "invoke_cwd",
+        "timeout_ms": 60000,
+        "missingDependencyHelp": "Install skleaks: see 'supercli plugins learn skleaks'"
+      },
+      "args": [
+        {
+          "name": "path",
+          "type": "string",
+          "required": false,
+          "description": "Directory"
+        }
+      ]
+    },
+    {
+      "namespace": "skleaks",
+      "resource": "rules",
+      "action": "list",
+      "description": "List detection rules",
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "skleaks",
+        "baseArgs": [
+          "rules"
+        ],
+        "cwd": "invoke_cwd",
+        "timeout_ms": 60000,
+        "missingDependencyHelp": "Install skleaks: see 'supercli plugins learn skleaks'"
+      },
+      "args": []
+    },
+    {
+      "namespace": "skleaks",
+      "resource": "_",
+      "action": "_",
+      "description": "Passthrough to skleaks CLI",
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "skleaks",
+        "passthrough": true,
+        "cwd": "invoke_cwd",
+        "timeout_ms": 60000,
+        "missingDependencyHelp": "Install skleaks: see 'supercli plugins learn skleaks'"
+      },
+      "args": []
+    }
+  ]
+}

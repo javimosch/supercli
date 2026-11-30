@@ -1,0 +1,143 @@
+{
+  "name": "machin-secure",
+  "version": "0.1.0",
+  "description": "Regex-based security scanner for source code with JSON Lines findings, triaged by your own agent",
+  "source": "https://github.com/javimosch/machin-secure",
+  "checks": [
+    {
+      "type": "binary",
+      "name": "secure"
+    }
+  ],
+  "install_guidance": {
+    "plugin": "machin-secure",
+    "binary": "secure",
+    "check": "secure help-json",
+    "install_steps": [
+      "gh release download -R javimosch/machin-secure v2.6.0 -p \"*linux-amd64.tar.gz\" -p SHA256SUMS.txt",
+      "sha256sum -c --ignore-missing SHA256SUMS.txt",
+      "tar xzf machin-secure-v2.6.0-linux-amd64.tar.gz",
+      "mkdir -p ~/.local/bin ~/.local/share/machin-secure",
+      "install -m 755 machin-secure/secure ~/.local/bin/secure",
+      "cp machin-secure/rules.json ~/.local/share/machin-secure/rules.json",
+      "Verify: secure help-json",
+      "supercli plugins install ./plugins/machin-secure --on-conflict replace --json"
+    ],
+    "note": "Linux x86_64. Binary is named secure and needs rules.json. Sends anonymous telemetry; set DO_NOT_TRACK=1 to disable."
+  },
+  "learn": {
+    "file": "skills/quickstart/SKILL.md"
+  },
+  "commands": [
+    {
+      "namespace": "machin-secure",
+      "resource": "self",
+      "action": "help",
+      "description": "Command catalog (JSON)",
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "secure",
+        "baseArgs": [
+          "help-json"
+        ],
+        "cwd": "invoke_cwd",
+        "timeout_ms": 60000,
+        "missingDependencyHelp": "Install machin-secure: see 'supercli plugins learn machin-secure'"
+      },
+      "args": []
+    },
+    {
+      "namespace": "machin-secure",
+      "resource": "self",
+      "action": "guide",
+      "description": "Show the guide",
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "secure",
+        "baseArgs": [
+          "guide"
+        ],
+        "cwd": "invoke_cwd",
+        "timeout_ms": 60000,
+        "missingDependencyHelp": "Install machin-secure: see 'supercli plugins learn machin-secure'"
+      },
+      "args": []
+    },
+    {
+      "namespace": "machin-secure",
+      "resource": "code",
+      "action": "scan",
+      "description": "Scan a path; one JSON finding per line",
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "bash",
+        "baseArgs": [
+          "-c",
+          "rules=\"${MACHIN_SECURE_RULES:-$HOME/.local/share/machin-secure/rules.json}\"; secure \"$@\" --rules \"$rules\"; rc=$?; [ \"$rc\" -eq 2 ] && exit 0; exit \"$rc\"",
+          "machin-secure"
+        ],
+        "cwd": "invoke_cwd",
+        "timeout_ms": 180000,
+        "missingDependencyHelp": "Install machin-secure: see 'supercli plugins learn machin-secure'",
+        "positionalArgs": [
+          "target"
+        ]
+      },
+      "args": [
+        {
+          "name": "target",
+          "type": "string",
+          "required": true,
+          "description": "target",
+          "positional": true
+        }
+      ]
+    },
+    {
+      "namespace": "machin-secure",
+      "resource": "code",
+      "action": "summary",
+      "description": "Scan a path and return severity counts",
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "bash",
+        "baseArgs": [
+          "-c",
+          "rules=\"${MACHIN_SECURE_RULES:-$HOME/.local/share/machin-secure/rules.json}\"; secure \"$@\" --rules \"$rules\"; rc=$?; [ \"$rc\" -eq 2 ] && exit 0; exit \"$rc\"",
+          "machin-secure",
+          "--summary"
+        ],
+        "cwd": "invoke_cwd",
+        "timeout_ms": 180000,
+        "missingDependencyHelp": "Install machin-secure: see 'supercli plugins learn machin-secure'",
+        "positionalArgs": [
+          "target"
+        ]
+      },
+      "args": [
+        {
+          "name": "target",
+          "type": "string",
+          "required": true,
+          "description": "target",
+          "positional": true
+        }
+      ]
+    },
+    {
+      "namespace": "machin-secure",
+      "resource": "_",
+      "action": "_",
+      "description": "Passthrough to the secure CLI (pass --rules yourself; exit 2 means findings)",
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "secure",
+        "passthrough": true,
+        "cwd": "invoke_cwd",
+        "timeout_ms": 60000,
+        "missingDependencyHelp": "Install machin-secure: see 'supercli plugins learn machin-secure'"
+      },
+      "args": []
+    }
+  ]
+}
