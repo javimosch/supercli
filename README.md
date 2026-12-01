@@ -358,6 +358,10 @@ chmod +x /tmp/machin
 install -D -m 755 sc-machin ~/.local/bin/sc-machin
 ```
 
+> ⚠️ **Don't run `sc-machin update` yet.** Until the next release, it reports the old v0.2.0 binary as
+> newer and would replace your build with it. That binary needs a recent glibc. `SUPERCLI_NO_NUDGE=1`
+> hides the notice.
+
 - ✅ Single static binary on Linux (~4.7MB on x86_64), no Node.js required to run it
 - ✅ **Fastest of the three** on the read commands in the benchmark below
 - ✅ Built-in MCP server (`sc-machin mcp serve`) — expose installed commands to AI agents

@@ -35,6 +35,10 @@ chmod +x /tmp/machin
 install -D -m 755 sc-machin ~/.local/bin/sc-machin
 ```
 
+> ⚠️ **Don't run `sc-machin update` yet.** Until the next release, it reports the old v0.2.0 binary as
+> newer and would replace your build with it. That binary needs a recent glibc. `SUPERCLI_NO_NUDGE=1`
+> hides the notice.
+
 ### Native build
 
 Requires [machin](https://github.com/javimosch/machin), a C compiler (`cc`/`gcc`/`clang`) and
