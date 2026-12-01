@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.32.3] - 2026-12-01
+
+### Security
+
+- **Shell adapter command injection fixed.** Flag values could run commands in `shell` adapter scripts,
+  including the `minipostiz-cli` commands. Upgrade if anything passes untrusted text to them. Values now
+  reach scripts through environment variables, and each is a single argument. Custom shell scripts that
+  mix placeholders with command substitution, here-documents, arithmetic, `[[ ]]`, `${...}`, `eval`,
+  `sh -c` or `ssh` are now rejected.
+- Run the SuperCLI server only on networks where you trust everyone who can reach it.
+
+### Added
+
+- Process adapter: `stdinArg` sends a flag's value to stdin, and `maxOutputBytes` limits captured output
+  (default 50 MiB; exceeding it is an error). Node.js CLI only.
+
+### Fixed
+
+- Shell adapter optional sections (`{{#name}}...{{/name}}`) now work.
+- A timed-out process adapter command now stops the processes it started, force-killing after 2 seconds.
+- The update notice no longer suggests an older version.
+
 ## [1.32.2] - 2026-12-01
 
 ### Fixed
