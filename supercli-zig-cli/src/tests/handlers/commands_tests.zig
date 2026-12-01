@@ -5,7 +5,17 @@ const config = @import("../../config.zig");
 
 const handleCommands = mod.handleCommands;
 const handleInspect = mod.handleInspect;
-const buildTwoCmdLock = mod.buildTwoCmdLock;
+
+fn buildTwoCmdLock(alloc: std.mem.Allocator) !config.Lock {
+    return th.buildLock(alloc, &.{
+        .{ .name = "uuid-cli", .commands = &.{
+            .{ .namespace = "uuid", .resource = "self", .action = "generate", .description = "Generate a UUID" },
+        } },
+        .{ .name = "http-cli", .commands = &.{
+            .{ .namespace = "http", .resource = "check", .action = "health", .description = "Health check" },
+        } },
+    });
+}
 
 test "handleCommands JSON output structure with commands" {
     const testing = std.testing;

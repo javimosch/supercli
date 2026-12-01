@@ -4,9 +4,20 @@ const mod = @import("../../handlers/learn.zig");
 const config = @import("../../config.zig");
 
 const handlePluginsLearn = mod.handlePluginsLearn;
-const LEARN_MANIFEST = mod.LEARN_MANIFEST;
-const META_HAS_LEARN = mod.META_HAS_LEARN;
-const SKILL_MD = mod.SKILL_MD;
+
+const LEARN_MANIFEST =
+    \\{"name":"uuid-cli","version":"1.0.0","description":"UUID generator","source":"test",
+    \\"learn":"# UUID CLI\n\nGenerate UUIDs.","commands":[]}
+;
+const META_HAS_LEARN =
+    \\{"description":"d","tags":[],"has_learn":true}
+;
+const SKILL_MD =
+    \\# UUID CLI Quickstart
+    \\
+    \\Run `uuid self generate`.
+    \\
+;
 
 test "handlePluginsLearn JSON output structure" {
     const testing = std.testing;

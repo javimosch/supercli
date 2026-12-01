@@ -50,11 +50,16 @@ pub fn handleConfigShow(
 
 pub fn handlePlan(
     io: std.Io,
-    gpa: std.mem.Allocator,
+    parent_gpa: std.mem.Allocator,
     mode: output.Mode,
     pos: [][]const u8,
     home: []const u8,
 ) !void {
+    // Everything allocated here is scoped to this call.
+    var scratch = std.heap.ArenaAllocator.init(parent_gpa);
+    defer scratch.deinit();
+    const gpa = scratch.allocator();
+
     if (pos.len < 4) {
         output.exitWithError(gpa, mode, .{
             .code = 85,

@@ -246,7 +246,7 @@ pub fn findPassthrough(lock: *const Lock, ns: []const u8) ?Command {
 
 test "allCommands returns commands from all plugins" {
     const testing = std.testing;
-    const arena = std.heap.ArenaAllocator.init(testing.allocator);
+    var arena = std.heap.ArenaAllocator.init(testing.allocator);
     defer arena.deinit();
     const gpa = arena.allocator();
 
@@ -264,10 +264,10 @@ test "allCommands returns commands from all plugins" {
     };
     const plugin = Plugin{
         .name = try gpa.dupe(u8, "test-plugin"),
-        .commands = &.{ cmd1, cmd2 },
+        .commands = @constCast(&[_]Command{ cmd1, cmd2 }),
     };
     var lock = Lock{
-        .plugins = &.{plugin},
+        .plugins = @constCast(&[_]Plugin{plugin}),
         .arena = arena,
     };
 
@@ -282,7 +282,7 @@ test "allCommands returns commands from all plugins" {
 
 test "findCommand returns matching command" {
     const testing = std.testing;
-    const arena = std.heap.ArenaAllocator.init(testing.allocator);
+    var arena = std.heap.ArenaAllocator.init(testing.allocator);
     defer arena.deinit();
     const gpa = arena.allocator();
 
@@ -298,10 +298,10 @@ test "findCommand returns matching command" {
     };
     const plugin = Plugin{
         .name = try gpa.dupe(u8, "test-plugin"),
-        .commands = &.{ cmd1, cmd2 },
+        .commands = @constCast(&[_]Command{ cmd1, cmd2 }),
     };
     var lock = Lock{
-        .plugins = &.{plugin},
+        .plugins = @constCast(&[_]Plugin{plugin}),
         .arena = arena,
     };
 
@@ -317,7 +317,7 @@ test "findCommand returns matching command" {
 
 test "findCommand returns null for empty plugins" {
     const testing = std.testing;
-    const arena = std.heap.ArenaAllocator.init(testing.allocator);
+    var arena = std.heap.ArenaAllocator.init(testing.allocator);
     defer arena.deinit();
     const gpa = arena.allocator();
 
@@ -332,7 +332,7 @@ test "findCommand returns null for empty plugins" {
 
 test "findPassthrough matches namespace with wildcard resource/action" {
     const testing = std.testing;
-    const arena = std.heap.ArenaAllocator.init(testing.allocator);
+    var arena = std.heap.ArenaAllocator.init(testing.allocator);
     defer arena.deinit();
     const gpa = arena.allocator();
 
@@ -348,10 +348,10 @@ test "findPassthrough matches namespace with wildcard resource/action" {
     };
     const plugin = Plugin{
         .name = try gpa.dupe(u8, "mytool-plugin"),
-        .commands = &.{ passthrough_cmd, specific_cmd },
+        .commands = @constCast(&[_]Command{ passthrough_cmd, specific_cmd }),
     };
     var lock = Lock{
-        .plugins = &.{plugin},
+        .plugins = @constCast(&[_]Plugin{plugin}),
         .arena = arena,
     };
 
@@ -368,11 +368,17 @@ test "readLock handles malformed JSON gracefully" {
     const testing = std.testing;
     const gpa = testing.allocator;
 
-    var tmp = testing.tmpDir(.{}).openDir();
-    defer tmp.close();
-    const tmp_path = try tmp.realpathAlloc(gpa, ".");
+    var threaded = std.Io.Threaded.init(gpa, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
 
-    const lock = try readLock(std.Io.Dir.cwd().io(), tmp_path, gpa);
+    // An empty home directory: no lockfile at all.
+    const th = @import("test_helpers.zig");
+    const tmp_path = try th.createTempHome(gpa, "config-readlock");
+    defer gpa.free(tmp_path);
+    defer th.removeTempHome(gpa, tmp_path);
+
+    var lock = try readLock(io, tmp_path, gpa);
     defer lock.deinit();
 
     try testing.expectEqual(@as(usize, 0), lock.plugins.len);

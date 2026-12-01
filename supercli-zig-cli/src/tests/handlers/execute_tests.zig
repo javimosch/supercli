@@ -6,7 +6,23 @@ const args_mod = @import("../../args.zig");
 const RESERVED_FLAGS = args_mod.RESERVED_FLAGS;
 
 const handleExecuteCommand = mod.handleExecuteCommand;
-const makeCmd = mod.makeCmd;
+
+/// A process-adapter command whose adapterConfig is parsed from JSON into `arena`.
+fn makeCmd(
+    arena: std.mem.Allocator,
+    ns: []const u8,
+    res: []const u8,
+    act: []const u8,
+    adapter_config_json: []const u8,
+) !config.Command {
+    return .{
+        .namespace = ns,
+        .resource = res,
+        .action = act,
+        .adapter = "process",
+        .adapter_config_raw = try std.json.parseFromSliceLeaky(std.json.Value, arena, adapter_config_json, .{}),
+    };
+}
 
 test "handleExecuteCommand JSON output structure for json result" {
     const testing = std.testing;

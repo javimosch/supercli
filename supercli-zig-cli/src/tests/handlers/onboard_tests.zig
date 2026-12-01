@@ -4,7 +4,7 @@ const mod = @import("../../handlers/onboard.zig");
 const config = @import("../../config.zig");
 
 const HARNESS_CONFIGS = mod.HARNESS_CONFIGS;
-const ONBOARD_SKILL_MARKDOWN = mod.ONBOARD_SKILL_MARKDOWN;
+const ONBOARD_SKILL_MARKDOWN = @import("../../handlers/onboard_content.zig").ONBOARD_SKILL_MARKDOWN;
 const handleOnboard = mod.handleOnboard;
 const handleOffboard = mod.handleOffboard;
 const findHarnessConfig = mod.findHarnessConfig;
@@ -79,7 +79,7 @@ test "onboard JSON output structure" {
     var cap = th.OutputCapture{ .alloc = gpa };
     cap.install();
     defer cap.release();
-    try handleOnboard(io, gpa, .json, flags);
+    try handleOnboard(io, gpa, .json, flags, home);
     const parsed = try th.parseJson(gpa, cap.stdout());
     defer parsed.deinit();
     const root = parsed.value.object;
@@ -115,7 +115,7 @@ test "offboard JSON output structure" {
     var cap = th.OutputCapture{ .alloc = gpa };
     cap.install();
     defer cap.release();
-    try handleOffboard(io, gpa, .json, flags);
+    try handleOffboard(io, gpa, .json, flags, home);
     const parsed = try th.parseJson(gpa, cap.stdout());
     defer parsed.deinit();
     const root = parsed.value.object;
@@ -155,7 +155,7 @@ test "onboard detect JSON output structure" {
     var cap = th.OutputCapture{ .alloc = gpa };
     cap.install();
     defer cap.release();
-    try handleOnboard(io, gpa, .json, flags);
+    try handleOnboard(io, gpa, .json, flags, home);
     const parsed = try th.parseJson(gpa, cap.stdout());
     defer parsed.deinit();
     const root = parsed.value.object;

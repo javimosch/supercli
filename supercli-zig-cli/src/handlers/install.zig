@@ -197,7 +197,7 @@ pub fn handlePluginsInstallNative(
         try lockfile.upsertPluginEntry(arena_alloc, &lock_raw, name, .{ .object = plugin_entry });
     }
 
-    try lockfile.writeLockRaw(io, gpa, home, lock_raw);
+    try lockfile.writeLockRaw(io, arena_alloc, home, lock_raw);
 
     // 8. Output
     if (mode == .human) {

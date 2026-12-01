@@ -7,7 +7,13 @@ const TARBALL_URL = mod.TARBALL_URL;
 const UpdateOptions = mod.UpdateOptions;
 const UpdateResult = mod.UpdateResult;
 const diffCatalogs = mod.diffCatalogs;
-const freeCatalogDiff = mod.freeCatalogDiff;
+
+fn freeCatalogDiff(gpa: std.mem.Allocator, diff: mod.CatalogDiff) void {
+    for ([_][][]const u8{ diff.added, diff.changed, diff.unchanged }) |list| {
+        for (list) |name| gpa.free(name);
+        gpa.free(list);
+    }
+}
 const updatePlugins = mod.updatePlugins;
 
 test "diffCatalogs: all plugins new (no local)" {

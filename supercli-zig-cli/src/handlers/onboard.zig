@@ -11,13 +11,13 @@ const GLOBAL_HARNESS_CONFIGS = [_]HarnessConfig{
 };
 
 
-const HarnessConfig = struct {
+pub const HarnessConfig = struct {
     name: []const u8,
     skill_path: []const u8,
     detect_patterns: []const []const u8,
 };
 
-const HARNESS_CONFIGS = [_]HarnessConfig{
+pub const HARNESS_CONFIGS = [_]HarnessConfig{
     .{ .name = "claude", .skill_path = ".claude/skills/supercli/SKILL.md", .detect_patterns = &.{".claude"} },
     .{ .name = "opencode", .skill_path = ".opencode/skills/supercli/SKILL.md", .detect_patterns = &.{".opencode"} },
     .{ .name = "agents", .skill_path = ".agents/skills/supercli/SKILL.md", .detect_patterns = &.{".agents"} },
@@ -27,11 +27,16 @@ const HARNESS_CONFIGS = [_]HarnessConfig{
 
 pub fn handleOnboard(
     io: std.Io,
-    gpa: std.mem.Allocator,
+    parent_gpa: std.mem.Allocator,
     mode: output.Mode,
     flags: std.StringHashMap([]const u8),
     home: []const u8,
 ) !void {
+    // Everything allocated here is scoped to this call.
+    var scratch = std.heap.ArenaAllocator.init(parent_gpa);
+    defer scratch.deinit();
+    const gpa = scratch.allocator();
+
     const global_mode = flags.contains("global");
     const target_dir = flags.get("target") orelse if (global_mode) home else ".";
     const dry_run = flags.contains("dry-run");
@@ -212,11 +217,16 @@ pub fn handleOnboard(
 
 pub fn handleOffboard(
     io: std.Io,
-    gpa: std.mem.Allocator,
+    parent_gpa: std.mem.Allocator,
     mode: output.Mode,
     flags: std.StringHashMap([]const u8),
     home: []const u8,
 ) !void {
+    // Everything allocated here is scoped to this call.
+    var scratch = std.heap.ArenaAllocator.init(parent_gpa);
+    defer scratch.deinit();
+    const gpa = scratch.allocator();
+
     const global_mode = flags.contains("global");
     const target_dir = flags.get("target") orelse if (global_mode) home else ".";
     const dry_run = flags.contains("dry-run");
@@ -314,7 +324,7 @@ pub fn handleOffboard(
     output.writeRaw("\n");
 }
 
-fn findHarnessConfig(name: []const u8) ?HarnessConfig {
+pub fn findHarnessConfig(name: []const u8) ?HarnessConfig {
     for (HARNESS_CONFIGS) |hc| {
         if (std.mem.eql(u8, hc.name, name)) return hc;
     }
@@ -359,7 +369,7 @@ fn detectGlobalHarnesses(io: std.Io, gpa: std.mem.Allocator, target_dir: []const
     return detected.toOwnedSlice(gpa);
 }
 
-fn writeSkillFile(io: std.Io, full_path: []const u8, content: []const u8) !void {
+pub fn writeSkillFile(io: std.Io, full_path: []const u8, content: []const u8) !void {
     // Create parent directories recursively
     const last_slash = std.mem.lastIndexOfScalar(u8, full_path, '/') orelse return;
     const dir_path = full_path[0..last_slash];

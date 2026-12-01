@@ -5,8 +5,29 @@ const config = @import("../../config.zig");
 const lockfile = @import("../../lockfile.zig");
 
 const handlePluginsDoctor = mod.handlePluginsDoctor;
-const writeDoctorLock = mod.writeDoctorLock;
-const twoPluginLockJson = mod.twoPluginLockJson;
+
+/// One installed "test-plugin" with the given `checks` array, in the lockfile
+/// layout written by `plugins install` (and by cli/plugins-store.js).
+fn writeDoctorLock(alloc: std.mem.Allocator, io: std.Io, home: []const u8, checks_json: []const u8) !void {
+    const json = try std.fmt.allocPrint(alloc,
+        \\{{"version":1,"installed":{{"test-plugin":{{"name":"test-plugin","version":"1.0.0",
+        \\"commands":[{{"namespace":"t","resource":"self","action":"run","adapter":"process"}}],
+        \\"checks":{s}}}}}}}
+    , .{checks_json});
+    defer alloc.free(json);
+    try th.writeLockJson(alloc, io, home, json);
+}
+
+const two_plugin_lock_json =
+    \\{"version":1,"installed":{
+    \\"uuid-cli":{"name":"uuid-cli","commands":[
+    \\{"namespace":"uuid","resource":"self","action":"generate"}]},
+    \\"multi-cli":{"name":"multi-cli","commands":[
+    \\{"namespace":"multi","resource":"a","action":"one"},
+    \\{"namespace":"multi","resource":"a","action":"two"},
+    \\{"namespace":"multi","resource":"a","action":"three"}]}
+    \\}}
+;
 
 test "doctorOne JSON output with passing check" {
     const testing = std.testing;
@@ -120,7 +141,7 @@ test "doctorAll JSON output structure" {
 
     var arena = std.heap.ArenaAllocator.init(gpa);
     defer arena.deinit();
-    const lock = try std.json.parseFromSliceLeaky(std.json.Value, arena.allocator(), twoPluginLockJson(), .{});
+    const lock = try std.json.parseFromSliceLeaky(std.json.Value, arena.allocator(), two_plugin_lock_json, .{});
     try lockfile.writeLockRaw(io, arena.allocator(), home, lock);
 
     var cap = th.OutputCapture{ .alloc = gpa };

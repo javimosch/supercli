@@ -5,7 +5,12 @@ const config = @import("../../config.zig");
 const lockfile = @import("../../lockfile.zig");
 
 const handleRun = mod.handleRun;
-const RUN_LOCK_JSON = mod.RUN_LOCK_JSON;
+
+const RUN_LOCK_JSON =
+    \\{"version":1,"installed":{"echotest":{"name":"echotest","version":"1.0.0","commands":[
+    \\{"namespace":"echotest","resource":"self","action":"ping","adapter":"process",
+    \\"adapterConfig":{"command":"echo","baseArgs":["pong"],"parseJson":false},"args":[]}]}}}
+;
 
 test "handleRun executes an already-installed plugin command" {
     const testing = std.testing;

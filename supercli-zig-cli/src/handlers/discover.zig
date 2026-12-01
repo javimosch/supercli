@@ -13,14 +13,14 @@ const STOPWORDS = [_][]const u8{
     "please", "that", "the", "this", "to", "use", "with",
 };
 
-fn isStopword(word: []const u8) bool {
+pub fn isStopword(word: []const u8) bool {
     for (STOPWORDS) |sw| {
         if (std.mem.eql(u8, word, sw)) return true;
     }
     return false;
 }
 
-fn applySynonym(token: []const u8) ?[]const u8 {
+pub fn applySynonym(token: []const u8) ?[]const u8 {
     const synonyms = [_]struct { from: []const u8, to: []const u8 }{
         .{ .from = "mail", .to = "email" },
         .{ .from = "mailbox", .to = "email" },
@@ -41,7 +41,7 @@ fn applySynonym(token: []const u8) ?[]const u8 {
     return null;
 }
 
-fn tokenize(gpa: std.mem.Allocator, intent: []const u8) ![][]const u8 {
+pub fn tokenize(gpa: std.mem.Allocator, intent: []const u8) ![][]const u8 {
     var tokens: std.ArrayList([]const u8) = .empty;
     var lower = try std.ascii.allocLowerString(gpa, intent);
     defer gpa.free(lower);
@@ -76,7 +76,7 @@ fn tokenize(gpa: std.mem.Allocator, intent: []const u8) ![][]const u8 {
     return tokens.toOwnedSlice(gpa);
 }
 
-fn countHits(text: []const u8, tokens: [][]const u8, gpa: std.mem.Allocator) ![][]const u8 {
+pub fn countHits(text: []const u8, tokens: [][]const u8, gpa: std.mem.Allocator) ![][]const u8 {
     var hits: std.ArrayList([]const u8) = .empty;
     const lower = try std.ascii.allocLowerString(gpa, text);
     defer gpa.free(lower);

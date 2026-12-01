@@ -156,7 +156,7 @@ fn walkDir(gpa: std.mem.Allocator, io: std.Io, dir_path: []const u8, list: *std.
 }
 
 /// Parse YAML frontmatter from SKILL.md markdown.
-fn parseFrontmatter(gpa: std.mem.Allocator, markdown: []const u8) !struct { name: []const u8, description: []const u8 } {
+pub fn parseFrontmatter(gpa: std.mem.Allocator, markdown: []const u8) !struct { name: []const u8, description: []const u8 } {
     var name: []const u8 = "";
     var description: []const u8 = "";
 
@@ -201,7 +201,7 @@ fn parseFrontmatter(gpa: std.mem.Allocator, markdown: []const u8) !struct { name
 }
 
 /// Derive skill ID from file path relative to root.
-fn deriveSkillId(gpa: std.mem.Allocator, file_path: []const u8, root: []const u8) ![]const u8 {
+pub fn deriveSkillId(gpa: std.mem.Allocator, file_path: []const u8, root: []const u8) ![]const u8 {
     // Remove root prefix and /SKILL.md suffix
     var rel = file_path;
     if (std.mem.startsWith(u8, rel, root)) {

@@ -8,8 +8,28 @@ const applySynonym = mod.applySynonym;
 const tokenize = mod.tokenize;
 const countHits = mod.countHits;
 const handleDiscover = mod.handleDiscover;
-const writeBundledPluginWithMeta = mod.writeBundledPluginWithMeta;
-const writeLockWithPlugin = mod.writeLockWithPlugin;
+
+fn writeBundledPluginWithMeta(
+    alloc: std.mem.Allocator,
+    io: std.Io,
+    home: []const u8,
+    name: []const u8,
+    plugin_json: []const u8,
+    meta_json: []const u8,
+) !void {
+    try th.writeBundledPlugin(alloc, io, home, name, plugin_json);
+    const path = try std.fmt.allocPrint(alloc, "{s}/.supercli/plugins/bundled/{s}/meta.json", .{ home, name });
+    defer alloc.free(path);
+    try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = path, .data = meta_json });
+}
+
+fn writeLockWithPlugin(alloc: std.mem.Allocator, io: std.Io, home: []const u8, name: []const u8) !void {
+    const json = try std.fmt.allocPrint(alloc,
+        \\{{"version":1,"installed":{{"{s}":{{"name":"{s}","commands":[]}}}}}}
+    , .{ name, name });
+    defer alloc.free(json);
+    try th.writeLockJson(alloc, io, home, json);
+}
 
 test "isStopword recognizes common stopwords" {
     const testing = std.testing;

@@ -5,7 +5,18 @@ const config = @import("../../config.zig");
 
 const handleConfigShow = mod.handleConfigShow;
 const handlePlan = mod.handlePlan;
-const writeConfigLock = mod.writeConfigLock;
+
+fn writeConfigLock(alloc: std.mem.Allocator, io: std.Io, home: []const u8) !void {
+    try th.writeLockJson(alloc, io, home,
+        \\{"version":1,"installed":{
+        \\"uuid-cli":{"name":"uuid-cli","commands":[
+        \\{"namespace":"uuid","resource":"self","action":"generate","description":"Generate a UUID v4",
+        \\"adapter":"process","args":[{"name":"version","type":"string"}]}]},
+        \\"http-cli":{"name":"http-cli","commands":[
+        \\{"namespace":"http","resource":"check","action":"health","description":"Health check","adapter":"process","args":[]}]}
+        \\}}
+    );
+}
 
 test "handleConfigShow JSON output structure" {
     const testing = std.testing;

@@ -82,7 +82,7 @@ test "version info human output contains version line" {
 
     handleVersionInfo(gpa, .human);
 
-    try testing.expect(std.mem.indexOf(u8, cap.stdout(), "SuperCLI (Zig) v0.1.0") != null);
+    try testing.expect(std.mem.indexOf(u8, cap.stdout(), "SuperCLI (Zig) v" ++ VERSION) != null);
     try testing.expect(std.mem.indexOf(u8, cap.stdout(), "Implementation: Zig") != null);
 }
 

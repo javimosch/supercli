@@ -84,6 +84,13 @@ pub fn buildLock(
     };
 }
 
+/// Write `json` as `<home>/.supercli/plugins/plugins.lock.json`.
+pub fn writeLockJson(alloc: std.mem.Allocator, io: std.Io, home: []const u8, json: []const u8) !void {
+    const path = try std.fmt.allocPrint(alloc, "{s}/{s}", .{ home, config.LOCK_FILE });
+    defer alloc.free(path);
+    try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = path, .data = json });
+}
+
 /// Parse captured stdout as JSON. Caller owns the returned Value.
 pub fn parseJson(alloc: std.mem.Allocator, bytes: []const u8) !std.json.Parsed(std.json.Value) {
     return std.json.parseFromSlice(std.json.Value, alloc, bytes, .{});
@@ -128,11 +135,7 @@ pub fn removeTempHome(alloc: std.mem.Allocator, path: []const u8) void {
     var threaded = std.Io.Threaded.init(alloc, .{});
     defer threaded.deinit();
     const io = threaded.io();
-    // Recursive delete of the .supercli tree, then the home dir itself.
-    const supercli = std.fmt.allocPrint(alloc, "{s}/.supercli", .{path}) catch return;
-    defer alloc.free(supercli);
-    std.Io.Dir.cwd().deleteTree(io, supercli) catch {};
-    std.Io.Dir.deleteDirAbsolute(io, path) catch {};
+    std.Io.Dir.cwd().deleteTree(io, path) catch {};
 }
 
 /// Construct a `std.Io` for use in handler calls. Caller must `deinit` the

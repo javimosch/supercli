@@ -6,7 +6,7 @@ const std = @import("std");
 pub const RegistryPlugin = struct {
     name: []const u8,
     description: []const u8 = "",
-    tags: [][]const u8 = &.{},
+    tags: []const []const u8 = &.{},
     has_learn: bool = false,
     manifest_path: []const u8 = "",
     quality: []const u8 = "", // "recommended", "good", "average", "bad", or ""

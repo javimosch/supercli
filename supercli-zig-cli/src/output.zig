@@ -1,14 +1,58 @@
 // output.zig — JSON/human output helpers matching the Node.js sc envelope format
 const std = @import("std");
+const builtin = @import("builtin");
 const linux = std.os.linux;
 
 pub const Mode = enum { json, human, compact };
 
+const CaptureSinks = struct {
+    alloc: std.mem.Allocator,
+    out: *std.ArrayList(u8),
+    err: *std.ArrayList(u8),
+};
+
+// Only ever set by tests; the checks below compile away in normal builds.
+var capture_sinks: ?CaptureSinks = null;
+
+/// Restores the previously active sinks on `release`.
+pub const CaptureGuard = struct {
+    previous: ?CaptureSinks,
+
+    pub fn release(self: CaptureGuard) void {
+        capture_sinks = self.previous;
+    }
+};
+
+/// Redirect writeRaw/writeRawErr into `out`/`err` (test builds only). The test
+/// runner uses fd 1 for its own protocol, so tests must not write to it.
+pub fn captureForTests(
+    alloc: std.mem.Allocator,
+    out: *std.ArrayList(u8),
+    err: *std.ArrayList(u8),
+) CaptureGuard {
+    comptime std.debug.assert(builtin.is_test);
+    const guard = CaptureGuard{ .previous = capture_sinks };
+    capture_sinks = .{ .alloc = alloc, .out = out, .err = err };
+    return guard;
+}
+
 pub fn writeRaw(s: []const u8) void {
+    if (builtin.is_test) {
+        if (capture_sinks) |c| {
+            c.out.appendSlice(c.alloc, s) catch @panic("output capture: out of memory");
+            return;
+        }
+    }
     _ = linux.write(1, s.ptr, s.len);
 }
 
 pub fn writeRawErr(s: []const u8) void {
+    if (builtin.is_test) {
+        if (capture_sinks) |c| {
+            c.err.appendSlice(c.alloc, s) catch @panic("output capture: out of memory");
+            return;
+        }
+    }
     _ = linux.write(2, s.ptr, s.len);
 }
 

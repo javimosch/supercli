@@ -4,8 +4,16 @@ const mod = @import("../../handlers/install.zig");
 const config = @import("../../config.zig");
 
 const handlePluginsInstallNative = mod.handlePluginsInstallNative;
-const THREE_CMD_MANIFEST = mod.THREE_CMD_MANIFEST;
-const ZERO_CMD_MANIFEST = mod.ZERO_CMD_MANIFEST;
+
+const THREE_CMD_MANIFEST =
+    \\{"name":"test-plugin","version":"1.0.0","description":"Test plugin","source":"test","commands":[
+    \\{"namespace":"t","resource":"item","action":"list","adapter":"process","args":[]},
+    \\{"namespace":"t","resource":"item","action":"get","adapter":"process","args":[]},
+    \\{"namespace":"t","resource":"item","action":"remove","adapter":"process","args":[]}]}
+;
+const ZERO_CMD_MANIFEST =
+    \\{"name":"empty-plugin","version":"1.0.0","description":"No commands","source":"test","commands":[]}
+;
 
 test "handlePluginsInstallNative JSON output structure" {
     const testing = std.testing;

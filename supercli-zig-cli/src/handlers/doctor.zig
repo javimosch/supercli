@@ -7,11 +7,16 @@ const lockfile = @import("../lockfile.zig");
 
 pub fn handlePluginsDoctor(
     io: std.Io,
-    gpa: std.mem.Allocator,
+    parent_gpa: std.mem.Allocator,
     mode: output.Mode,
     pos: [][]const u8,
     home: []const u8,
 ) !void {
+    // Everything allocated here is scoped to this call.
+    var scratch = std.heap.ArenaAllocator.init(parent_gpa);
+    defer scratch.deinit();
+    const gpa = scratch.allocator();
+
     const target = if (pos.len > 2) pos[2] else "";
 
     if (target.len > 0) {
@@ -82,32 +87,13 @@ fn doctorOne(io: std.Io, gpa: std.mem.Allocator, mode: output.Mode, name: []cons
 
     // Read raw lockfile to get checks array
     const lock_raw = try lockfile.readLockRaw(io, gpa, home);
-    var checks_json: ?std.json.Value = null;
-    const plugins_arr = switch (lock_raw) {
-        .object => |o| blk: {
-            const plugins_val = o.get("plugins") orelse break :blk null;
-            break :blk switch (plugins_val) {
-                .array => plugins_val.array.items,
-                else => null,
-            };
-        },
-        else => null,
-    };
-    if (plugins_arr) |arr| {
-        for (arr) |item| switch (item) {
-            .object => |obj| {
-                const pname = if (obj.get("name")) |v| switch (v) {
-                    .string => |s| s,
-                    else => continue,
-                } else continue;
-                if (std.mem.eql(u8, pname, name)) {
-                    checks_json = obj.get("checks");
-                    break;
-                }
-            },
-            else => {},
+    const checks_json: ?std.json.Value = blk: {
+        const entry = lockfile.getPluginEntry(lock_raw, name) orelse break :blk null;
+        break :blk switch (entry) {
+            .object => |obj| obj.get("checks"),
+            else => null,
         };
-    }
+    };
 
     var checks: std.ArrayList(struct { check_type: []const u8, binary: []const u8, ok: bool, message: []const u8 }) = .empty;
 

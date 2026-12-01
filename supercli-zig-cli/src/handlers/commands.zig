@@ -4,11 +4,16 @@ const output = @import("../output.zig");
 const config = @import("../config.zig");
 
 pub fn handleCommands(
-    gpa: std.mem.Allocator,
+    parent_gpa: std.mem.Allocator,
     lock: *const config.Lock,
     mode: output.Mode,
     flags: std.StringHashMap([]const u8),
 ) !void {
+    // Everything allocated here is scoped to this call.
+    var scratch = std.heap.ArenaAllocator.init(parent_gpa);
+    defer scratch.deinit();
+    const gpa = scratch.allocator();
+
     const cmds = try config.allCommands(lock, gpa);
     defer gpa.free(cmds);
 

@@ -8,13 +8,18 @@ const RESERVED_FLAGS = [_][]const u8{ "json", "human", "compact", "schema", "hel
 
 pub fn handleExecuteCommand(
     io: std.Io,
-    gpa: std.mem.Allocator,
+    parent_gpa: std.mem.Allocator,
     mode: output.Mode,
     cmd: config.Command,
     flags: std.StringHashMap([]const u8),
     passthrough_args: [][]const u8,
     is_passthrough: bool,
 ) !void {
+    // Everything allocated here is scoped to this call.
+    var scratch = std.heap.ArenaAllocator.init(parent_gpa);
+    defer scratch.deinit();
+    const gpa = scratch.allocator();
+
     const start = std.Io.Timestamp.now(io, .real).toMilliseconds();
 
     if (!std.mem.eql(u8, cmd.adapter, "process")) {

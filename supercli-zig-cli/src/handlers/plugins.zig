@@ -175,11 +175,16 @@ pub fn handlePluginsUpdate(
 
 pub fn handlePluginsExplore(
     io: std.Io,
-    gpa: std.mem.Allocator,
+    parent_gpa: std.mem.Allocator,
     mode: output.Mode,
     flags: std.StringHashMap([]const u8),
     home: []const u8,
 ) !void {
+    // Everything allocated here is scoped to this call.
+    var scratch = std.heap.ArenaAllocator.init(parent_gpa);
+    defer scratch.deinit();
+    const gpa = scratch.allocator();
+
     const plugins_path = try bundledPluginsDir(gpa, io, home);
     const all_plugins = try registry.discoverPluginsInDir(io, gpa, plugins_path);
     const cat_age = catalogAgeDays(io, gpa, home);
@@ -414,7 +419,7 @@ pub fn handlePluginsRemove(
         });
     }
 
-    try lockfile.writeLockRaw(io, gpa, home, lock_raw);
+    try lockfile.writeLockRaw(io, arena_alloc, home, lock_raw);
 
     if (mode == .human) {
         output.writeLine("  Plugin removed");

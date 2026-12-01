@@ -2,7 +2,7 @@
 const std = @import("std");
 const output = @import("../output.zig");
 
-const VERSION = "0.1.2";
+pub const VERSION = "0.1.2";
 
 pub fn handleBootstrap(gpa: std.mem.Allocator, mode: output.Mode) void {
     if (mode == .human) {

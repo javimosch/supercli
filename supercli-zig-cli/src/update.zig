@@ -59,7 +59,9 @@ fn fetchCatalog(io: std.Io, gpa: std.mem.Allocator) ![]const u8 {
 
 test "diffCatalogs: all plugins new (no local)" {
     const testing = std.testing;
-    const gpa = testing.allocator;
+    var arena = std.heap.ArenaAllocator.init(testing.allocator);
+    defer arena.deinit();
+    const gpa = arena.allocator();
 
     const remote_json =
         \\{"plugins":[{"name":"uuid","checksum":"abc123"},{"name":"passgen","checksum":"def456"}]}
@@ -77,7 +79,9 @@ test "diffCatalogs: all plugins new (no local)" {
 
 test "diffCatalogs: all plugins unchanged" {
     const testing = std.testing;
-    const gpa = testing.allocator;
+    var arena = std.heap.ArenaAllocator.init(testing.allocator);
+    defer arena.deinit();
+    const gpa = arena.allocator();
 
     const local_json =
         \\{"plugins":[{"name":"uuid","checksum":"abc123"},{"name":"passgen","checksum":"def456"}]}
@@ -96,7 +100,9 @@ test "diffCatalogs: all plugins unchanged" {
 
 test "diffCatalogs: one added, one changed, one unchanged" {
     const testing = std.testing;
-    const gpa = testing.allocator;
+    var arena = std.heap.ArenaAllocator.init(testing.allocator);
+    defer arena.deinit();
+    const gpa = arena.allocator();
 
     const local_json =
         \\{"plugins":[{"name":"old-tool","checksum":"abc"},{"name":"changed-tool","checksum":"old"}]}
@@ -118,7 +124,9 @@ test "diffCatalogs: one added, one changed, one unchanged" {
 
 test "diffCatalogs: empty remote catalog" {
     const testing = std.testing;
-    const gpa = testing.allocator;
+    var arena = std.heap.ArenaAllocator.init(testing.allocator);
+    defer arena.deinit();
+    const gpa = arena.allocator();
 
     const local_json =
         \\{"plugins":[{"name":"uuid","checksum":"abc"}]}
@@ -136,7 +144,9 @@ test "diffCatalogs: empty remote catalog" {
 
 test "diffCatalogs: remote missing plugins key returns empty diff" {
     const testing = std.testing;
-    const gpa = testing.allocator;
+    var arena = std.heap.ArenaAllocator.init(testing.allocator);
+    defer arena.deinit();
+    const gpa = arena.allocator();
 
     const remote_json = \\{"not_plugins":[]}
     ;
@@ -151,7 +161,9 @@ test "diffCatalogs: remote missing plugins key returns empty diff" {
 
 test "diffCatalogs: malformed local catalog handled gracefully" {
     const testing = std.testing;
-    const gpa = testing.allocator;
+    var arena = std.heap.ArenaAllocator.init(testing.allocator);
+    defer arena.deinit();
+    const gpa = arena.allocator();
 
     const remote_json =
         \\{"plugins":[{"name":"uuid","checksum":"abc"}]}
@@ -167,22 +179,25 @@ test "diffCatalogs: malformed local catalog handled gracefully" {
 }
 
 // Diff local catalog vs remote catalog; return (added, changed, unchanged)
-const CatalogDiff = struct {
+pub const CatalogDiff = struct {
     added: [][]const u8,
     changed: [][]const u8,
     unchanged: [][]const u8,
 };
 
-fn diffCatalogs(
+pub fn diffCatalogs(
     gpa: std.mem.Allocator,
     local_content: ?[]const u8,
     remote_parsed: std.json.Value,
 ) !CatalogDiff {
+    var scratch = std.heap.ArenaAllocator.init(gpa);
+    defer scratch.deinit();
+
     var local_map = std.StringHashMap([]const u8).init(gpa);
     defer local_map.deinit();
 
     if (local_content) |lc| {
-        if (std.json.parseFromSliceLeaky(std.json.Value, gpa, lc, .{})) |lp| {
+        if (std.json.parseFromSliceLeaky(std.json.Value, scratch.allocator(), lc, .{})) |lp| {
             if (lp == .object) {
                 if (lp.object.get("plugins")) |pv| if (pv == .array) {
                     for (pv.array.items) |item| {
