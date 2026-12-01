@@ -190,6 +190,12 @@ test "handlePluginsExplore with no filters returns all bundled plugins" {
     defer gpa.free(home);
     defer th.removeTempHome(gpa, home);
 
+    // An empty bundled dir in the temp home. Without it the lookup falls back to
+    // directories near the test binary, which can find this repo's plugins/.
+    const bundled = try std.fmt.allocPrint(gpa, "{s}/.supercli/plugins/bundled", .{home});
+    defer gpa.free(bundled);
+    try std.Io.Dir.createDirAbsolute(io, bundled, .default_dir);
+
     var flags = std.StringHashMap([]const u8).init(gpa);
     defer flags.deinit();
 
