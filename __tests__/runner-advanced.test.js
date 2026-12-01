@@ -67,6 +67,7 @@ describe("process-spawn runner — extended coverage", () => {
       jest.advanceTimersByTime(100)
       // Emit close AFTER timeout already settled the promise — should be a no-op
       mockChild.emit("close", 0)
+      jest.advanceTimersByTime(100)
       await expect(promise).rejects.toThrow("timed out")
     } finally {
       jest.useRealTimers()
@@ -264,6 +265,8 @@ describe("process-spawn runner — extended coverage", () => {
     jest.useFakeTimers()
     const promise = execute({ adapterConfig: { command: "node", timeout_ms: 500 } }, {})
     jest.advanceTimersByTime(600)
+    mockChild.emit("close", null) // a killed process closes
+    jest.advanceTimersByTime(100)
     await expect(promise).rejects.toThrow("timed out")
     expect(mockChild.kill).toHaveBeenCalledWith("SIGTERM")
     jest.useRealTimers()

@@ -63,6 +63,8 @@ describe("process adapter", () => {
     jest.useFakeTimers()
     const promise = execute({ adapterConfig: { command: "node", timeout_ms: 100 } }, {})
     jest.advanceTimersByTime(200)
+    mockChild.emit("close", null) // a killed process closes
+    jest.advanceTimersByTime(100)
     await expect(promise).rejects.toThrow("timed out")
     jest.useRealTimers()
   })

@@ -173,3 +173,15 @@ flag value is always data and always a single argument. `{{#name}}...{{/name}}` 
 body only when the flag is given. Scripts that mix placeholders with command substitution,
 here-documents, arithmetic, `[[ ]]`, `${...}`, `eval`, `sh -c` or `ssh` are rejected. The
 program you pass a value to can still interpret it, e.g. a value starting with `-`.
+
+## Process adapter input and limits
+
+- `adapterConfig.stdinArg`: name of a flag whose value is written to the program's stdin
+  instead of its arguments. Use it for secrets and structured data. Only the Node.js `sc`
+  supports this; don't rely on it with `sc-zig` or `sc-machin`.
+- `adapterConfig.maxOutputBytes`: limit on captured stdout plus stderr (default 50 MiB).
+  Going over it is an error; results are never silently cut off.
+- On timeout, the program and the processes it started get `SIGTERM`, then `SIGKILL` after
+  2 seconds. Commands configured as `detached` or `noTimeout` are unaffected until they use
+  a timeout. A process that detaches itself first may escape.
+

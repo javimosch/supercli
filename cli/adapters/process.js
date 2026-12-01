@@ -1,6 +1,9 @@
 "use strict";
 
 const { spawn, spawnSync } = require("child_process")
+const { terminateTree } = require("../process-control")
+
+const DEFAULT_MAX_OUTPUT_BYTES = 50 * 1024 * 1024
 
 function toCliFlags(flags) {
   const args = []
@@ -155,6 +158,8 @@ async function execute(cmd, flags, context = {}) {
   const detachedMode = cfg.detached === true
   const noTimeout = cfg.noTimeout === true
   const noWait = cfg.noWait === true
+  const stdinArg = !passthroughMode && !detachedMode ? cfg.stdinArg : undefined
+  const maxOutputBytes = Number(cfg.maxOutputBytes) > 0 ? Number(cfg.maxOutputBytes) : DEFAULT_MAX_OUTPUT_BYTES
   const cwd = resolveCwd(cfg, cmd)
   const pluginEnv = {}
   if (cmd.plugin_dir) pluginEnv.SUPERCLI_PLUGIN_DIR = cmd.plugin_dir
@@ -175,6 +180,13 @@ async function execute(cmd, flags, context = {}) {
   }
 
   const remainingFlags = { ...flags }
+  // This flag's value goes to the child's stdin, so it never shows up in argv
+  let stdinData = null
+  if (stdinArg && remainingFlags[stdinArg] !== undefined) {
+    const value = remainingFlags[stdinArg]
+    stdinData = typeof value === "object" ? JSON.stringify(value) : String(value)
+    delete remainingFlags[stdinArg]
+  }
   const args = [...baseArgs]
   if (!process.stdout.isTTY && nonTtyBaseArgs.length > 0) {
     args.push(...nonTtyBaseArgs)
@@ -213,7 +225,7 @@ async function execute(cmd, flags, context = {}) {
 
   return new Promise((resolve, reject) => {
     const spawnOptions = {
-      stdio: detachedMode ? "ignore" : (passthroughInteractive ? "inherit" : ["ignore", "pipe", "pipe"]),
+      stdio: detachedMode ? "ignore" : (passthroughInteractive ? "inherit" : [stdinData === null ? "ignore" : "pipe", "pipe", "pipe"]),
       cwd,
       env
     }
@@ -233,8 +245,15 @@ async function execute(cmd, flags, context = {}) {
       }
     }
 
+    if (stdinData !== null) {
+      // The child may exit without reading everything; its exit code reports that
+      child.stdin.on?.("error", () => {})
+      child.stdin.end(stdinData)
+    }
+
     let out = ""
     let err = ""
+    let capturedBytes = 0
     let streamBuffer = ""
     let streamEventCount = 0
     let lastStreamEvent = null
@@ -243,19 +262,36 @@ async function execute(cmd, flags, context = {}) {
     // Only set timeout if not in noTimeout mode
     const timer = !noTimeout ? setTimeout(() => {
       if (settled) return
+      abort(`Process command timed out after ${timeoutMs}ms`)
+    }, timeoutMs) : null
+
+    // Report only after the process tree is gone, so exiting can't orphan it
+    function abort(message) {
       settled = true
-      child.kill("SIGTERM")
-      reject(Object.assign(new Error(`Process command timed out after ${timeoutMs}ms`), {
+      if (timer) clearTimeout(timer)
+      terminateTree(child).then(() => reject(Object.assign(new Error(message), {
         code: 105,
         type: "integration_error",
         recoverable: true
-      }))
-    }, timeoutMs) : null
+      })))
+    }
+
+    // Fail rather than return cut-off results
+    function withinLimit(chunk) {
+      if (settled) return false
+      capturedBytes += Buffer.byteLength(chunk)
+      if (capturedBytes <= maxOutputBytes) return true
+      out = ""
+      err = ""
+      abort(`Process output exceeded ${maxOutputBytes} bytes (adapterConfig.maxOutputBytes)`)
+      return false
+    }
 
     if (!passthroughInteractive && !detachedMode) {
       child.stdout.setEncoding("utf-8")
       child.stderr.setEncoding("utf-8")
       child.stdout.on("data", chunk => {
+        if (!withinLimit(chunk)) return
         out += chunk
         if (streamMode !== "jsonl") return
         streamBuffer = flushStreamBuffer(streamBuffer + chunk, line => {
@@ -265,7 +301,7 @@ async function execute(cmd, flags, context = {}) {
           if (onStreamEvent) onStreamEvent(event)
         })
       })
-      child.stderr.on("data", chunk => { err += chunk })
+      child.stderr.on("data", chunk => { if (withinLimit(chunk)) err += chunk })
     }
 
     child.on("error", e => {

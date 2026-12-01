@@ -96,6 +96,10 @@ function validateAdapterConfig(cmd) {
     if (config.detached !== undefined && typeof config.detached !== "boolean") throw asInvalid("adapterConfig.detached must be boolean")
     if (config.noTimeout !== undefined && typeof config.noTimeout !== "boolean") throw asInvalid("adapterConfig.noTimeout must be boolean")
     if (config.noWait !== undefined && typeof config.noWait !== "boolean") throw asInvalid("adapterConfig.noWait must be boolean")
+    if (config.stdinArg !== undefined && typeof config.stdinArg !== "string") throw asInvalid("adapterConfig.stdinArg must be string")
+    if (config.maxOutputBytes !== undefined && !(Number(config.maxOutputBytes) > 0)) {
+      throw asInvalid("adapterConfig.maxOutputBytes must be a positive number")
+    }
     return
   }
 
