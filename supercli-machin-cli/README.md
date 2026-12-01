@@ -21,19 +21,25 @@ orchestration, no cgo).
 
 ## Installation
 
-### Quick install (curl)
+There's no current prebuilt release, so build from source.
+
+### Portable Linux build
 
 ```bash
-curl -sSL https://github.com/javimosch/supercli/releases/download/v0.2.1-machin/install.sh | bash
+# Linux: needs git, curl and Docker. Builds a static binary inside Alpine.
+git clone --depth 1 https://github.com/javimosch/supercli && cd supercli/supercli-machin-cli
+ARCH=amd64   # or arm64
+curl -fsSL -o /tmp/machin "https://github.com/javimosch/machin/releases/download/v0.142.1/machin-v0.142.1-linux-$ARCH"
+chmod +x /tmp/machin
+./build-linux-static.sh /tmp/machin
+install -D -m 755 sc-machin ~/.local/bin/sc-machin
 ```
 
-Installs as `sc-machin` (co-exists with `sc` / `sc-zig`). Add `--replace`
-to install as `sc` instead, or `--path <dir>` for a custom location.
+### Native build
 
-### Build from source
-
-Requires [machin](https://github.com/javimosch/machin) and a C compiler
-(`cc`/`gcc`/`clang`) on `PATH`.
+Requires [machin](https://github.com/javimosch/machin), a C compiler (`cc`/`gcc`/`clang`) and
+OpenSSL development files. CI uses machin v0.142.1. The result links against your system's
+libraries, so it may not run on older systems.
 
 ```bash
 cd supercli-machin-cli

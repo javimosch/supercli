@@ -22,7 +22,7 @@ There are three implementations of `sc`. Pick the one that fits your use case:
 **When to use which:**
 - **`sc-zig`** — default for plugin discovery and command execution. Fastest, single binary, no runtime needed.
 - **`sc` (Node.js)** — when you need MCP client adapter, HTTP adapter, or plugin installs (sc-zig delegates to it). Also installed as `sc-node` so all three names match the `sc-<impl>` convention.
-- **`sc-machin`** — when you need an MCP **server** exposing all SuperCLI commands to AI agents (Claude Code, Claude Desktop). Also has built-in `skills.match` (semantic skill discovery) and `rtk` passthrough (token-reduced directory/git ops). See skill: `sc-machin-mcp`.
+- **`sc-machin`** — when you need an MCP **server** exposing all SuperCLI commands to AI agents (Claude Code, Claude Desktop). Also has built-in `skills.match` (keyword-based skill discovery) and `rtk` passthrough (token-reduced directory/git ops). See skill: `sc-machin-mcp`.
 
 **If stuck on one implementation, try another:**
 - `sc-zig` crashes or missing feature → fall back to `sc` (Node.js), the reference implementation
@@ -35,11 +35,11 @@ There are three implementations of `sc`. Pick the one that fits your use case:
 **Agent install (no sudo required):**
 ```bash
 # sc-zig (recommended default)
-curl -sSL https://github.com/javimosch/supercli/releases/download/v0.1.0-zig/install.sh | bash -s -- --path ~/.local/bin
+curl -sSL https://github.com/javimosch/supercli/releases/download/v0.1.2-zig/install.sh | bash -s -- --path ~/.local/bin
 # or manual:
-curl -sL https://github.com/javimosch/supercli/releases/download/v0.1.0-zig/sc-zig-linux-amd64 -o ~/.local/bin/sc-zig && chmod +x ~/.local/bin/sc-zig
+curl -sL https://github.com/javimosch/supercli/releases/download/v0.1.2-zig/sc-zig-linux-amd64 -o ~/.local/bin/sc-zig && chmod +x ~/.local/bin/sc-zig
 
-# sc-machin (MCP server)
+# sc-machin (MCP server) — portable Linux build: see supercli-machin-cli/README.md
 cd supercli-machin-cli && bash build.sh
 # Then register with Claude Code:
 # claude mcp add supercli -s user -- "$(pwd)/sc-machin" mcp serve

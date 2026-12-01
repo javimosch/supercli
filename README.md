@@ -337,25 +337,34 @@ Three implementations, all co-exist and share plugin storage at `~/.supercli/plu
 ### Option 1: Zig Version (Single Binary, Node-Free Installs)
 
 ```bash
-curl -sSL https://github.com/javimosch/supercli/releases/download/v0.1.0-zig/install.sh | bash
+curl -sSL https://github.com/javimosch/supercli/releases/download/v0.1.2-zig/install.sh | bash
 ```
 
-- ✅ Single static binary (~372KB), no Node.js required
+- ✅ Single static binary (~410KB on Linux x86_64), no Node.js required
 - ✅ ~1 ms startup, native `discover --intent` + plugin installs
 - ✅ Reads same `~/.supercli/plugins/plugins.lock.json`
 
 ### Option 2: Machin Version (Fastest, MCP Server, Single Binary)
 
+There's no current prebuilt release, so build it from source:
+
 ```bash
-curl -sSL https://github.com/javimosch/supercli/releases/download/v0.2.1-machin/install.sh | bash
+# Linux: needs git, curl and Docker. Builds a static binary inside Alpine.
+git clone --depth 1 https://github.com/javimosch/supercli && cd supercli/supercli-machin-cli
+ARCH=amd64   # or arm64
+curl -fsSL -o /tmp/machin "https://github.com/javimosch/machin/releases/download/v0.142.1/machin-v0.142.1-linux-$ARCH"
+chmod +x /tmp/machin
+./build-linux-static.sh /tmp/machin
+install -D -m 755 sc-machin ~/.local/bin/sc-machin
 ```
 
-- ✅ Single binary (~100KB), no Node.js required
-- ✅ **Fastest implementation** — see benchmark below
-- ✅ Built-in MCP server (`sc-machin mcp serve`) — expose all commands to AI agents
-- ✅ `skills.match` built-in tool — semantic skill discovery across all skill dirs
-- ✅ `rtk` passthrough — token-reduced git/ls ops via MCP
-- ✅ Auto-detects OS/arch (linux-amd64, linux-arm64, darwin-arm64)
+- ✅ Single static binary on Linux (~4.7MB on x86_64), no Node.js required to run it
+- ✅ **Fastest of the three** on the read commands in the benchmark below
+- ✅ Built-in MCP server (`sc-machin mcp serve`) — expose installed commands to AI agents
+- ✅ Built-in `skills.match` tool — keyword-based skill discovery across your skill directories
+- ✅ `rtk` over MCP, once the `rtk` plugin and binary are installed
+- ✅ CI builds linux-amd64, linux-arm64 and darwin-arm64
+- ℹ️ Plugin install and update need the Node.js `sc`. `update --check` needs `curl`.
 
 `sc-machin` exists to dogfood [machin](https://github.com/javimosch/machin) — an
 agent-first language that compiles to small static binaries. Machin's whole
@@ -380,16 +389,18 @@ npm install -g superacli
 
 ### Benchmark (15 runs, median — same machine, same plugin state)
 
-| Verb | `sc` (Node) | `sc-zig` | `sc-machin` |
+| Verb | `sc` (Node) 1.33.0 | `sc-zig` 0.1.2 | `sc-machin` 0.2.1 |
 |---|---|---|---|
-| `--version` | 129 ms | 1 ms | **1 ms** |
-| `--json` bootstrap | 146 ms | 2 ms | **2 ms** |
-| `commands --query` | 119 ms | 14 ms | **6 ms** |
-| `inspect` | 91 ms | 2 ms | **6 ms** |
-| `plugins explore` | ~1.1 s | 484 ms | **18 ms** |
-| Binary size | node + JS tree | 372 KB | **100 KB** |
+| `--version` | 140 ms | 1 ms | **<1 ms** |
+| `--json` bootstrap | 142 ms | 1 ms | **<1 ms** |
+| `commands --query` | 139 ms | 2 ms | **1 ms** |
+| `inspect` | 144 ms | 1 ms | **<1 ms** |
+| `plugins explore --name` | 1252 ms | 778 ms | **17 ms** |
+| Binary size | needs Node.js | ~410 KB | ~4.7 MB |
 
-The Node tax is ~100–130 ms of interpreter startup on *every* invocation —
+Measured 2026-12-01 on one Linux x86_64 machine. Outputs differ between implementations, so this isn't a like-for-like test of identical work.
+
+The Node tax is ~140 ms of interpreter startup on *every* invocation —
 trivial for humans, meaningful for agents that issue dozens of calls per task.
 
 ---
