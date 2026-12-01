@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.34.0] - 2026-12-01
+
+### Deprecated
+
+- **`vm2`, which runs custom JavaScript adapters, will be removed no earlier than 2027-03-01.** Adapters
+  stay. The plan is to run them as separate processes inside `cell`, which SuperCLI doesn't support yet.
+  Planned breaking changes: no `context.config`; sandboxed adapters need Linux x86_64, with an explicit
+  unsandboxed setting elsewhere; server adapters must be enabled. See `docs/plans/retire-js-adapters.md`
+  in the repository. Don't rely on `vm2` to contain untrusted code.
+
+No runtime behaviour changes in this release.
+
 ## [1.33.0] - 2026-12-01
 
 ### Security (breaking for the SuperCLI server)

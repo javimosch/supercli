@@ -43,6 +43,15 @@ npx supercli aws cfn deploy --stack-name my-stack --human
 👉 Works the same across CLI tools, APIs, MCP servers, and workflows
 👉 No glue code, no parsing, no guesswork
 
+## ⚠️ Deprecation: `vm2` for custom JavaScript adapters
+
+SuperCLI will remove `vm2` **no earlier than 2027-03-01**. Custom adapters aren't going away: the plan is
+to run each one as a separate process inside [`cell`](https://github.com/javimosch/cell). That runtime
+**isn't available yet**, so there's nothing to switch today. If you use custom adapters, review the
+[migration plan](https://github.com/javimosch/supercli/blob/master/docs/plans/retire-js-adapters.md): `context.config` will no longer be passed,
+sandboxed adapters will need Linux x86_64, and server adapters will have to be enabled explicitly.
+Don't rely on `vm2` to contain untrusted code. Most plugins don't use custom adapters.
+
 ## Table of Contents
 
 - [Quick Start](#-quick-start)

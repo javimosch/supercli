@@ -1,5 +1,10 @@
 # Custom Adapters
 
+> ⚠️ **Deprecated runtime:** `vm2` will be removed no earlier than 2027-03-01. Custom adapters will move
+> to separate processes inside `cell`, which isn't available in SuperCLI yet. See the
+> [plan](plans/retire-js-adapters.md). The `vm2` sandbox described below shouldn't be relied on for
+> untrusted code.
+
 Custom adapters are JavaScript modules that extend supercli's execution capabilities. They can be created and managed entirely through the server UI, with integrated code editing, package management, and sandboxed execution.
 
 ## Overview
