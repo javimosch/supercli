@@ -21,7 +21,14 @@ orchestration, no cgo).
 
 ## Installation
 
-There's no current prebuilt release, so build from source.
+### Quick install (curl)
+
+```bash
+curl -sSL https://github.com/javimosch/supercli/releases/download/v0.2.2-machin/install.sh | bash
+```
+
+Installs as `sc-machin` (co-exists with `sc` / `sc-zig`). Add `--replace` to install as `sc`, or
+`--path <dir>` for a custom location. Or build from source:
 
 ### Portable Linux build
 
@@ -34,10 +41,6 @@ chmod +x /tmp/machin
 ./build-linux-static.sh /tmp/machin
 install -D -m 755 sc-machin ~/.local/bin/sc-machin
 ```
-
-> ⚠️ **Don't run `sc-machin update` yet.** Until the next release, it reports the old v0.2.0 binary as
-> newer and would replace your build with it. That binary needs a recent glibc. `SUPERCLI_NO_NUDGE=1`
-> hides the notice.
 
 ### Native build
 

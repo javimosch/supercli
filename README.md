@@ -355,29 +355,19 @@ curl -sSL https://github.com/javimosch/supercli/releases/download/v0.1.2-zig/ins
 
 ### Option 2: Machin Version (Fastest, MCP Server, Single Binary)
 
-There's no current prebuilt release, so build it from source:
-
 ```bash
-# Linux: needs git, curl and Docker. Builds a static binary inside Alpine.
-git clone --depth 1 https://github.com/javimosch/supercli && cd supercli/supercli-machin-cli
-ARCH=amd64   # or arm64
-curl -fsSL -o /tmp/machin "https://github.com/javimosch/machin/releases/download/v0.142.1/machin-v0.142.1-linux-$ARCH"
-chmod +x /tmp/machin
-./build-linux-static.sh /tmp/machin
-install -D -m 755 sc-machin ~/.local/bin/sc-machin
+curl -sSL https://github.com/javimosch/supercli/releases/download/v0.2.2-machin/install.sh | bash
 ```
 
-> ⚠️ **Don't run `sc-machin update` yet.** Until the next release, it reports the old v0.2.0 binary as
-> newer and would replace your build with it. That binary needs a recent glibc. `SUPERCLI_NO_NUDGE=1`
-> hides the notice.
+Prebuilt for Linux x86_64 and ARM64 (static) and macOS Apple Silicon. To build from source on Linux, see the [machin CLI README](supercli-machin-cli/README.md#portable-linux-build).
 
 - ✅ Single static binary on Linux (~4.7MB on x86_64), no Node.js required to run it
 - ✅ **Fastest of the three** on the read commands in the benchmark below
 - ✅ Built-in MCP server (`sc-machin mcp serve`) — expose installed commands to AI agents
 - ✅ Built-in `skills.match` tool — keyword-based skill discovery across your skill directories
 - ✅ `rtk` over MCP, once the `rtk` plugin and binary are installed
-- ✅ CI builds linux-amd64, linux-arm64 and darwin-arm64
-- ℹ️ Plugin install and update need the Node.js `sc`. `update --check` needs `curl`.
+- ✅ The installer detects linux-amd64, linux-arm64 and darwin-arm64
+- ℹ️ Plugin install and update need the Node.js `sc`. Self-update needs `curl`.
 
 `sc-machin` exists to dogfood [machin](https://github.com/javimosch/machin) — an
 agent-first language that compiles to small static binaries. Machin's whole
