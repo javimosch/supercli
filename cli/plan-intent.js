@@ -1,4 +1,5 @@
 "use strict";
+const { hubFetch } = require("./hub-fetch");
 
 // plan-intent.js — `sc plan "<intent>"` — intent-level workflow planning.
 // Takes a natural language intent, uses an LLM to resolve it to a structured
@@ -119,7 +120,7 @@ Rules:
 }
 
 async function remoteLLMPlan(intent, serverUrl) {
-  const r = await fetch(`${serverUrl}/api/plan`, {
+  const r = await hubFetch(`${serverUrl}/api/plan`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ intent }),

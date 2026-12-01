@@ -62,7 +62,7 @@ for _ in $(seq 1 60); do
   curl -sf -o /dev/null "$base/llms.txt" && break
   sleep 0.5
 done
-for route in /llms.txt /api /; do
+for route in /llms.txt /api /login; do
   if ! curl -sf -o /dev/null "$base$route"; then
     echo "FAIL: server GET $route" >&2
     cat "$tmp/server.log" >&2
@@ -70,3 +70,10 @@ for route in /llms.txt /api /; do
   fi
   echo "ok: server GET $route"
 done
+
+status="$(curl -s -o /dev/null -w '%{http_code}' "$base/api/config")"
+if [ "$status" != 401 ]; then
+  echo "FAIL: server answered $status without a key, expected 401" >&2
+  exit 1
+fi
+echo "ok: server refuses requests without a key"

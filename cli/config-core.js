@@ -1,4 +1,5 @@
 "use strict";
+const { hubFetch } = require("./hub-fetch");
 
 const fs = require("fs");
 const path = require("path");
@@ -98,7 +99,7 @@ function writeCache(config) {
 async function fetchRemoteConfig(server) {
   if (!server) throw new Error("SUPERCLI_SERVER is not configured");
   const url = `${server}/api/config`;
-  const r = await fetch(url);
+  const r = await hubFetch(url);
   if (!r.ok) throw new Error(`Failed to fetch config: ${r.status} ${r.statusText}`);
   return r.json();
 }

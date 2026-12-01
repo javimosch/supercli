@@ -1,4 +1,5 @@
 "use strict";
+const { hubFetch } = require("../hub-fetch");
 
 // OpenAPI Adapter
 // Fetches spec, resolves operation by operationId, builds URL, executes HTTP call
@@ -38,7 +39,7 @@ async function fetchSpec(specName, context) {
   }
 
   // Fetch spec URL from server
-  const r = await fetch(`${context.server}/api/specs?format=json`);
+  const r = await hubFetch(`${context.server}/api/specs?format=json`);
   if (!r.ok) throw new Error(`Failed to fetch specs list: ${r.status}`);
   const specs = await r.json();
   const spec = specs.find((s) => s.name === specName);

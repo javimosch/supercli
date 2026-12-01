@@ -1,4 +1,5 @@
 "use strict";
+const { hubFetch } = require("./hub-fetch");
 
 const fs = require("fs");
 const path = require("path");
@@ -97,7 +98,7 @@ function extractZipToDir(archivePath, targetDir) {
 async function syncServerPlugins(server) {
   const lock = readServerPluginsLock();
   const installed = lock.installed || {};
-  const r = await fetch(`${server}/api/plugins?format=json`);
+  const r = await hubFetch(`${server}/api/plugins?format=json`);
   if (r.status === 404) {
     return { total: 0, enabled: 0, updated: [], unchanged: [], removed: [], shadowed_by_local: [], hook_results: [], skipped: true, reason: "server_plugins_endpoint_missing" };
   }
@@ -137,7 +138,7 @@ async function syncServerPlugins(server) {
       }
       fs.writeFileSync(path.join(pluginDir, "plugin.json"), JSON.stringify(manifest, null, 2));
       if (plugin.source_type === "zip") {
-        const zipRes = await fetch(`${server}/api/plugins/${encodeURIComponent(plugin.name)}/archive`);
+        const zipRes = await hubFetch(`${server}/api/plugins/${encodeURIComponent(plugin.name)}/archive`);
         if (!zipRes.ok) {
           throw Object.assign(new Error(`Failed to download ZIP for server plugin '${plugin.name}'`), {
             code: 105,
@@ -190,7 +191,7 @@ async function syncClientPluginResources(server) {
   }
   if (pluginsWithResources.length === 0) return { synced: 0, errors: [] };
   try {
-    const r = await fetch(`${server}/api/plugins/client-resources`, {
+    const r = await hubFetch(`${server}/api/plugins/client-resources`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ client_id: clientId, plugins: pluginsWithResources }),
@@ -207,13 +208,13 @@ async function syncConfig(server) {
   const config = await fetchRemoteConfig(server);
   if (!Array.isArray(config.mcp_servers)) {
     try {
-      const mcpRes = await fetch(`${server}/api/mcp?format=json`);
+      const mcpRes = await hubFetch(`${server}/api/mcp?format=json`);
       config.mcp_servers = mcpRes.ok ? await mcpRes.json() : [];
     } catch { config.mcp_servers = []; }
   }
   if (!Array.isArray(config.specs)) {
     try {
-      const specsRes = await fetch(`${server}/api/specs?format=json`);
+      const specsRes = await hubFetch(`${server}/api/specs?format=json`);
       config.specs = specsRes.ok ? await specsRes.json() : [];
     } catch { config.specs = []; }
   }

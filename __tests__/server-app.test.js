@@ -21,7 +21,7 @@ jest.mock("express", () => {
     use: jest.fn(),
     set: jest.fn(),
     get: jest.fn(),
-    listen: jest.fn((port, cb) => {
+    listen: jest.fn((port, host, cb) => {
       if (cb) cb();
     }),
     post: jest.fn()
@@ -44,6 +44,10 @@ jest.mock("express", () => {
 })
 
 describe("server app", () => {
+  // Keeps start() from writing an admin key file into the checkout
+  beforeAll(() => { process.env.SUPERCLI_ADMIN_KEY = "unit-test-admin-key-0123456789" })
+  afterAll(() => { delete process.env.SUPERCLI_ADMIN_KEY })
+
   beforeEach(() => {
     jest.clearAllMocks()
     jest.resetModules()
@@ -58,7 +62,7 @@ describe("server app", () => {
   test("initializes app and starts listening", async () => {
     const { start } = require("../server/app")
     await start()
-    expect(mockApp.listen).toHaveBeenCalled()
+    expect(mockApp.listen).toHaveBeenCalledWith(expect.anything(), "127.0.0.1", expect.any(Function))
   })
 
   test("handles start-up error", async () => {

@@ -1,4 +1,5 @@
 "use strict";
+const { hubFetch } = require("./hub-fetch");
 
 async function localLLMCompletion(query, config, baseUrl, model, apiKey) {
   const namespaces = [...new Set(config.commands.map((c) => c.namespace))];
@@ -86,7 +87,7 @@ Do not wrap it in markdown. Do not include any other text.`;
 }
 
 async function remoteLLMCompletion(query, serverUrl) {
-  const r = await fetch(`${serverUrl}/api/ask`, {
+  const r = await hubFetch(`${serverUrl}/api/ask`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ query }),

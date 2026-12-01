@@ -1,4 +1,5 @@
 "use strict";
+const { hubFetch } = require("./hub-fetch");
 
 const path = require("path")
 const fs = require("fs")
@@ -66,7 +67,7 @@ async function executeWorkflow(workflow, flags, context, steps) {
           code: 92, type: "resource_not_found", recoverable: false
         })
       }
-      const r = await fetch(`${context.server}/api/command/${ns}/${resource}/${action}`)
+      const r = await hubFetch(`${context.server}/api/command/${ns}/${resource}/${action}`)
       if (!r.ok) {
         throw Object.assign(new Error(`Workflow step command not found: ${stepCommandString}`), {
           code: 92, type: "resource_not_found", recoverable: false
@@ -127,7 +128,7 @@ async function executeCustomAdapter(adapterName, cmd, flags, context) {
   
   // If server is available, delegate to server
   if (context.server) {
-    const res = await fetch(`${context.server}/api/adapters/execute`, {
+    const res = await hubFetch(`${context.server}/api/adapters/execute`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ cmd, flags })

@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.33.0] - 2026-12-01
+
+### Security (breaking for the SuperCLI server)
+
+- **Fixed: in earlier versions, anyone who could reach the server could take control of it, including
+  running code on it, even with public access turned off.** Upgrade, or take the server off untrusted
+  networks.
+- **The server now requires authentication on every route** except `/llms.txt`, the `/api` index, the
+  sign-in page and static assets. Stored `public_access` and `admin_mode_enabled` settings are ignored.
+  To run it open on purpose, set `SUPERCLI_SERVER_OPEN=1`.
+- **It listens on 127.0.0.1 by default.** Set `SUPERCLI_HOST=0.0.0.0` to accept remote connections, and
+  use HTTPS (for example through a reverse proxy) so keys don't cross the network in clear text.
+- First key: set `SUPERCLI_ADMIN_KEY` (24+ characters), or read the generated `admin-key` file in the
+  storage directory. Sign in to the dashboard at `/login`; create worker keys at `/api-keys`.
+- Workers and the CLI need `SUPERCLI_API_KEY`. Upgrade them together with the server: older CLIs
+  don't send the key on most requests.
+- A reverse proxy must pass the original `Host` header, or dashboard changes are refused as cross-origin.
+- If your server was reachable by people you don't trust, rotate its API keys and any secrets it could
+  read, and review its adapters, commands, plugins and settings.
+- API specs served from the server's own `/uploads` now require authentication. Some spec downloads
+  don't send the key.
+
 ## [1.32.3] - 2026-12-01
 
 ### Security

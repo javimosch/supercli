@@ -1,4 +1,5 @@
 "use strict";
+const { hubFetch } = require("./hub-fetch");
 
 /**
  * Sync CLI-context adapters from the server into ./.supercli/adapters.
@@ -51,7 +52,7 @@ ${source}`;
 }
 
 async function syncCliAdapters(server) {
-  const res = await fetch(`${server}/api/adapters`, { headers: { Accept: "application/json" } });
+  const res = await hubFetch(`${server}/api/adapters`, { headers: { Accept: "application/json" } });
   if (!res.ok) throw new Error(`Failed to fetch adapters: ${res.status}`);
   const data = await res.json();
   const cliAdapters = (data.adapters || []).filter(a => a.execution_context === "cli");
@@ -75,7 +76,7 @@ async function syncCliAdapters(server) {
   for (const adapter of cliAdapters) {
     try {
       if (!SAFE_NAME.test(String(adapter.name))) throw new Error("unsafe adapter name");
-      const sourceRes = await fetch(`${server}/api/adapters/${adapter.name}/source`, { headers: { Accept: "application/json" } });
+      const sourceRes = await hubFetch(`${server}/api/adapters/${adapter.name}/source`, { headers: { Accept: "application/json" } });
       if (!sourceRes.ok) throw new Error(`Failed to fetch source for ${adapter.name}`);
       const content = render(adapter, (await sourceRes.json()).source || "");
       const file = `${adapter.name}.js`;

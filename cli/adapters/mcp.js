@@ -1,4 +1,5 @@
 "use strict";
+const { hubFetch } = require("../hub-fetch");
 
 // MCP Adapter
 // Supports HTTP MCP endpoints and local stdio MCP commands.
@@ -172,7 +173,7 @@ async function resolveServerEntry(config, context) {
   }
 
   if (config.server && context.server) {
-    const r = await fetch(`${context.server}/api/mcp?format=json`);
+    const r = await hubFetch(`${context.server}/api/mcp?format=json`);
     if (!r.ok) {
       throw Object.assign(
         new Error(`Failed to fetch MCP servers list: ${r.status}`),

@@ -1,5 +1,5 @@
 const { Router } = require("express");
-const { getSettings } = require("../services/pluginsService");
+const { isOpen } = require("../middleware/auth");
 
 const router = Router();
 
@@ -18,12 +18,7 @@ const ROUTES = {
   "GET|POST /api/commands|adapters|specs|mcp|plans|ask": "management CRUD (X-API-Key)",
 };
 
-router.get("/", async (req, res) => {
-  let authOpen = null;
-  try {
-    const s = await getSettings();
-    authOpen = s.admin_mode_enabled === true || s.public_access === true;
-  } catch (_) {}
+router.get("/", (req, res) => {
   res.json({
     ok: true,
     name: "supercli-server",
@@ -33,7 +28,7 @@ router.get("/", async (req, res) => {
     auth: {
       header: "X-API-Key",
       env: "SUPERCLI_API_KEY",
-      required: authOpen === false ? true : authOpen === true ? false : "unknown",
+      required: !isOpen(),
       mint_keys_at: "/api-keys",
     },
     workers: "point SUPERCLI_SERVER here — sc sync pulls config down, sc daemon ships job logs up",

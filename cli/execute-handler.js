@@ -1,4 +1,5 @@
 "use strict";
+const { hubFetch } = require("./hub-fetch");
 
 const { execute } = require("./executor");
 const { buildLocalPlan, annotateServerPlan, outputHumanPlan } = require("./plan-runtime");
@@ -49,7 +50,7 @@ async function handlePlan(cmd, args, { SERVER, hasServer, humanMode, output, out
     return;
   }
   try {
-    const r = await fetch(`${SERVER}/api/plans`, {
+    const r = await hubFetch(`${SERVER}/api/plans`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ command: `${cmd.namespace}.${cmd.resource}.${cmd.action}`, args, cmd }),
@@ -64,7 +65,7 @@ async function handlePlan(cmd, args, { SERVER, hasServer, humanMode, output, out
 
 async function handleExecutePlan(planId, { SERVER, output, outputError }) {
   try {
-    const r = await fetch(`${SERVER}/api/plans/${planId}/execute`, { method: "POST" });
+    const r = await hubFetch(`${SERVER}/api/plans/${planId}/execute`, { method: "POST" });
     output(await r.json());
   } catch (err) {
     outputError({ code: 105, type: "integration_error", message: `Failed to execute plan: ${err.message}`, recoverable: true });

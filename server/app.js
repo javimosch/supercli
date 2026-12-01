@@ -4,8 +4,8 @@ const express = require("express");
 const path = require("path");
 const { getStorage } = require("./storage/adapter");
 const { registerAllPluginResources, syncPluginResources } = require("./services/pluginResourceService");
-const { getSettings } = require("./services/pluginsService");
-const { requireAuth } = require("./middleware/auth");
+const { requireAuth, loadAdminKey, isOpen } = require("./middleware/auth");
+const loginRouter = require("./routes/login");
 
 const dashboardRouter = require("./routes/dashboard");
 const adaptersRouter = require("./routes/adapters");
@@ -23,8 +23,14 @@ const clientsRouter = require("./routes/clients");
 const indexRouter = require("./routes/index");
 
 const PORT = process.env.PORT || 3000;
+// Local only unless the operator asks for more
+const HOST = process.env.SUPERCLI_HOST || "127.0.0.1";
 
 const app = express();
+
+// Authentication comes first, so no route or static folder can be left out
+app.use(requireAuth);
+app.use(loginRouter);
 
 app.use(express.json({ limit: "20mb" }));
 app.use(express.urlencoded({ extended: true, limit: "20mb" }));
@@ -43,7 +49,7 @@ app.get("/llms.txt", (req, res) => {
     "supercli-server — management hub for the supercli federation",
     "",
     "Start here: GET /api (JSON route index + auth requirements)",
-    "Dashboard (HTML, unauthenticated): GET /",
+    "Dashboard (HTML): GET / — sign in at /login with an API key",
     "Agent/CLI access: X-API-Key header (SUPERCLI_API_KEY env) — mint keys at /api-keys",
     "Workers: set SUPERCLI_SERVER to this origin — sc sync pulls config, sc daemon ships job logs to POST /api/jobs",
     "Presence: POST /api/clients/heartbeat {client_id} keeps a worker's last_seen fresh",
@@ -104,6 +110,7 @@ async function start() {
   try {
     // Initialize storage singleton
     getStorage();
+    const admin = isOpen() ? null : loadAdminKey();
 
     // Sync plugin resources (cleanup orphaned)
     console.log("[Plugin Resources] Syncing plugin resources...");
@@ -123,18 +130,14 @@ async function start() {
     }
     console.log(`[Plugin Resources] Registered ${resourceResults.registeredMcp} MCP servers and ${resourceResults.registeredSpecs} OpenAPI specs`);
 
-    app.listen(PORT, () => {
+    app.listen(PORT, HOST, () => {
       const base = `http://localhost:${PORT}`;
-      console.log(`SUPERCLI server running on ${base}`);
+      console.log(`SUPERCLI server running on ${base} (listening on ${HOST})`);
       console.log(`  dashboard : ${base}/`);
       console.log(`  api index : ${base}/api`);
       console.log(`  llms.txt  : ${base}/llms.txt`);
-      getSettings()
-        .then((s) => {
-          const open = s.admin_mode_enabled === true || s.public_access_enabled === true || s.public_access === true;
-          console.log(`  auth      : ${open ? "open (no API key required)" : `X-API-Key required — mint at ${base}/api-keys`}`);
-        })
-        .catch(() => {});
+      if (!admin) console.warn("  auth      : OFF (SUPERCLI_SERVER_OPEN=1) — anyone who can connect has full control");
+      else console.log(`  auth      : API key required — admin key ${admin.file ? `is in ${admin.file}` : "set by SUPERCLI_ADMIN_KEY"}`);
     });
   } catch (err) {
     console.error("Failed to start:", err.message);
