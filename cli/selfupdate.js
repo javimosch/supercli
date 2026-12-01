@@ -79,7 +79,8 @@ function nudge(verb) {
   } catch {
     return;
   }
-  if (!remote || remote === CLI_VERSION) return;
+  // Only newer: a local build can be ahead of what the registry serves
+  if (!remote || !semverLt(CLI_VERSION, remote)) return;
   let already;
   try {
     already = fs.readFileSync(NUDGED, "utf8").trim();
