@@ -13,6 +13,11 @@ const {
 describe("mcp-daemon", () => {
   const testSocketPath = path.join(os.homedir(), ".supercli", `mcp-daemon-test-${process.pid}.sock`);
 
+  beforeAll(() => {
+    // A fresh HOME (as in CI) has no ~/.supercli to hold the socket
+    fs.mkdirSync(path.dirname(testSocketPath), { recursive: true });
+  });
+
   beforeEach(() => {
     if (fs.existsSync(testSocketPath)) {
       try { fs.unlinkSync(testSocketPath); } catch {}

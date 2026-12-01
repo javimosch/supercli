@@ -2,7 +2,6 @@
 
 const path = require("path")
 const fs = require("fs")
-const { NodeVM } = require("vm2")
 const { validateAdapterConfig } = require("./adapter-schema")
 
 // Adapter registry — lazy-loaded
@@ -170,6 +169,9 @@ async function executeLocalAdapter(adapterPath, cmd, flags, context) {
     if (networkMatch) metadata.network = networkMatch[1] === "true"
   }
   
+  // Loaded on demand: only custom adapters need vm2, so it must not affect startup
+  const { NodeVM } = require("vm2")
+
   const vm = new NodeVM({
     timeout: metadata.timeout || 30000,
     sandbox: {

@@ -3,7 +3,7 @@ name: Test Workflow
 on: [push, pull_request]
 
 jobs:
-  test:
+  node:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -12,13 +12,23 @@ jobs:
           node-version: "20"
       - name: Check public plugin counts
         run: node scripts/sync-plugin-count.js --check
-      - name: Setup Zig
-        uses: mlugg/setup-zig@v1
-        with:
-          version: 0.16.0
       - name: Install dependencies
         run: npm ci
       - name: Run Node.js tests
         run: npm run test:unit
+      - name: Check the packaged install
+        run: scripts/smoke-package.sh
+
+  # Separate job so a Zig problem can't stop the Node.js tests from running
+  zig:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Zig
+        # v1 builds the pre-0.14.1 tarball name, which doesn't exist for 0.16.0
+        uses: mlugg/setup-zig@v2
+        with:
+          version: 0.16.0
       - name: Run Zig tests
-        run: npm run test:zig
+        working-directory: supercli-zig-cli
+        run: zig build test

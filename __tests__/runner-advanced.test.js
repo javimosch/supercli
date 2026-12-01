@@ -112,8 +112,9 @@ describe("process-spawn runner — extended coverage", () => {
     // Now close it
     mockChild.emit("close", 0)
     await promise
-    // setTimeout should not have been called (beyond the module-load time)
-    // The adapter does not call setTimeout when noTimeout=true
+    expect(setTimeoutSpy).not.toHaveBeenCalled()
+    // Restore the spy before the timers, or later mock resets break setTimeout
+    setTimeoutSpy.mockRestore()
     jest.useRealTimers()
   })
 

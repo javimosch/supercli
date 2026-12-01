@@ -17,6 +17,7 @@ const {
   fetchRemoteConfig,
   getClientId,
 } = require("./config-core");
+const { syncCliAdapters } = require("./adapter-sync");
 
 function safePluginName(name) {
   return String(name || "").replace(/[^a-zA-Z0-9._-]/g, "-");
@@ -200,55 +201,6 @@ async function syncClientPluginResources(server) {
   } catch (err) {
     return { synced: 0, errors: [err.message] };
   }
-}
-
-async function syncCliAdapters(server) {
-  const res = await fetch(`${server}/api/adapters`, { headers: { Accept: "application/json" } });
-  if (!res.ok) throw new Error(`Failed to fetch adapters: ${res.status}`);
-  const data = await res.json();
-  const adapters = data.adapters || [];
-  const cliAdapters = adapters.filter(a => a.execution_context === "cli");
-  const cliAdapterNames = new Set(cliAdapters.map(a => a.name));
-  const adaptersDir = path.join(process.cwd(), ".supercli", "adapters");
-  fs.mkdirSync(adaptersDir, { recursive: true });
-  if (fs.existsSync(adaptersDir)) {
-    const localFiles = fs.readdirSync(adaptersDir);
-    for (const file of localFiles) {
-      if (file.endsWith('.js')) {
-        const adapterName = file.slice(0, -3);
-        if (!cliAdapterNames.has(adapterName)) {
-          fs.unlinkSync(path.join(adaptersDir, file));
-        }
-      }
-    }
-  }
-  let synced = 0, failed = 0;
-  for (const adapter of cliAdapters) {
-    try {
-      const sourceRes = await fetch(`${server}/api/adapters/${adapter.name}/source`, { headers: { Accept: "application/json" } });
-      if (!sourceRes.ok) throw new Error(`Failed to fetch source for ${adapter.name}`);
-      const sourceData = await sourceRes.json();
-      const source = sourceData.source || "";
-      const adapterPath = path.join(adaptersDir, `${adapter.name}.js`);
-      const metadataHeader = `/**
- * @name ${adapter.name}
- * @description ${adapter.description || ""}
- * @context cli
- * @timeout ${adapter.timeout_ms || 30000}
- * @memory ${adapter.memory_limit_mb || 128}
- * @network ${adapter.allow_network || false}
- * @updated ${adapter.updated_at}
- */
-
-`;
-      fs.writeFileSync(adapterPath, metadataHeader + source, "utf-8");
-      synced++;
-    } catch (err) {
-      console.error(`Failed to sync adapter ${adapter.name}:`, err.message);
-      failed++;
-    }
-  }
-  return { total: cliAdapters.length, synced, failed };
 }
 
 async function syncConfig(server) {

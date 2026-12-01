@@ -18,6 +18,11 @@ jest.mock("../cli/executor", () => ({
   execute: jest.fn().mockResolvedValue({ ok: true, data: { status: "ok" } }),
 }));
 
+// act loads its own config, so mock the loader
+jest.mock("../cli/config", () => ({
+  loadConfig: jest.fn(async () => mockConfig),
+}));
+
 const { handleActCommand } = require("../cli/act");
 
 // Helper to create temp plan files

@@ -134,6 +134,14 @@ During sync:
 - Metadata header is added to the file (timeout, memory, network settings)
 - Sync result shows total, synced, and failed counts
 
+Sync only overwrites or deletes files it wrote and that haven't changed since (tracked in
+`.supercli/adapters/.synced.json`). Handwritten or locally edited adapters are kept; a name
+clash is reported under `skipped`. Move the local file aside to take the server version.
+
+Files synced by an earlier version aren't tracked yet. One that still matches the server is
+adopted automatically. Others are kept, including adapters since removed from the server,
+so review and delete those yourself.
+
 ## Security
 
 Custom adapters run in a vm2 sandbox with:

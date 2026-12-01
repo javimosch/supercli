@@ -3,7 +3,7 @@
 // Tests for the non-trivial exports of cli/config-sync.js that need mocking:
 // runServerPluginPostInstall, ensurePluginDir, extractZipToDir,
 // syncServerPlugins (conflict resolution, partial updates, stale-lock detection),
-// syncClientPluginResources, syncCliAdapters.
+// syncClientPluginResources.
 
 const path = require("path");
 const fs = require("fs");
@@ -39,7 +39,6 @@ const {
   extractZipToDir,
   syncServerPlugins,
   syncClientPluginResources,
-  syncCliAdapters,
 } = require("../cli/config-sync");
 
 const PLUGIN_DIR = "/fake/plugins/myplugin/1.0.0";
@@ -625,153 +624,5 @@ describe("syncClientPluginResources", () => {
     const result = await syncClientPluginResources("http://server");
     expect(result.errors.length).toBeGreaterThan(0);
     expect(result.synced).toBe(0);
-  });
-});
-
-// ─── syncCliAdapters ──────────────────────────────────────────────────────────
-
-describe("syncCliAdapters", () => {
-  let fetchMock;
-  let mkdirSyncSpy;
-  let readdirSyncSpy;
-  let unlinkSyncSpy;
-  let writeFileSyncSpy;
-  let existsSyncSpy;
-
-  beforeEach(() => {
-    jest.resetAllMocks();
-    fetchMock = jest.fn();
-    global.fetch = fetchMock;
-    mkdirSyncSpy = jest.spyOn(fs, "mkdirSync").mockImplementation(() => {});
-    readdirSyncSpy = jest.spyOn(fs, "readdirSync").mockReturnValue([]);
-    unlinkSyncSpy = jest.spyOn(fs, "unlinkSync").mockImplementation(() => {});
-    writeFileSyncSpy = jest.spyOn(fs, "writeFileSync").mockImplementation(() => {});
-    existsSyncSpy = jest.spyOn(fs, "existsSync").mockReturnValue(true);
-  });
-
-  afterEach(() => {
-    mkdirSyncSpy.mockRestore();
-    readdirSyncSpy.mockRestore();
-    unlinkSyncSpy.mockRestore();
-    writeFileSyncSpy.mockRestore();
-    existsSyncSpy.mockRestore();
-  });
-
-  function makeAdapterListResponse(adapters = []) {
-    return { ok: true, json: async () => ({ adapters }) };
-  }
-
-  function makeCLIAdapter(overrides = {}) {
-    return {
-      name: "my-adapter",
-      execution_context: "cli",
-      description: "A CLI adapter",
-      timeout_ms: 5000,
-      memory_limit_mb: 64,
-      allow_network: false,
-      updated_at: "2024-01-01T00:00:00Z",
-      ...overrides,
-    };
-  }
-
-  test("throws when /api/adapters returns non-ok response", async () => {
-    fetchMock.mockResolvedValue({ ok: false, status: 503 });
-    await expect(syncCliAdapters("http://server")).rejects.toThrow(
-      "Failed to fetch adapters: 503"
-    );
-  });
-
-  test("returns total=0 synced=0 failed=0 when no cli adapters in response", async () => {
-    fetchMock.mockResolvedValue(
-      makeAdapterListResponse([{ name: "server-side", execution_context: "server" }])
-    );
-    const result = await syncCliAdapters("http://server");
-    expect(result).toEqual({ total: 0, synced: 0, failed: 0 });
-  });
-
-  test("returns total=0 synced=0 failed=0 when adapters array is empty", async () => {
-    fetchMock.mockResolvedValue(makeAdapterListResponse([]));
-    const result = await syncCliAdapters("http://server");
-    expect(result).toEqual({ total: 0, synced: 0, failed: 0 });
-  });
-
-  test("syncs one cli adapter and writes it to adapters dir", async () => {
-    fetchMock
-      .mockResolvedValueOnce(makeAdapterListResponse([makeCLIAdapter()]))
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({ source: "module.exports = () => {};" }),
-      });
-    const result = await syncCliAdapters("http://server");
-    expect(result).toMatchObject({ total: 1, synced: 1, failed: 0 });
-    expect(writeFileSyncSpy).toHaveBeenCalledWith(
-      expect.stringContaining("my-adapter.js"),
-      expect.stringContaining("module.exports"),
-      "utf-8"
-    );
-  });
-
-  test("written file includes JSDoc metadata header with @name and @context", async () => {
-    fetchMock
-      .mockResolvedValueOnce(makeAdapterListResponse([makeCLIAdapter()]))
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({ source: "// code" }),
-      });
-    await syncCliAdapters("http://server");
-    const content = writeFileSyncSpy.mock.calls[0][1];
-    expect(content).toMatch(/@name my-adapter/);
-    expect(content).toMatch(/@context cli/);
-  });
-
-  test("counts failed when adapter source fetch returns non-ok", async () => {
-    fetchMock
-      .mockResolvedValueOnce(makeAdapterListResponse([makeCLIAdapter()]))
-      .mockResolvedValueOnce({ ok: false, status: 404 });
-    const result = await syncCliAdapters("http://server");
-    expect(result).toMatchObject({ total: 1, synced: 0, failed: 1 });
-    expect(writeFileSyncSpy).not.toHaveBeenCalled();
-  });
-
-  test("counts failed when source fetch throws network error", async () => {
-    fetchMock
-      .mockResolvedValueOnce(makeAdapterListResponse([makeCLIAdapter()]))
-      .mockRejectedValueOnce(new Error("network"));
-    const result = await syncCliAdapters("http://server");
-    expect(result).toMatchObject({ total: 1, synced: 0, failed: 1 });
-  });
-
-  test("removes local .js files not present in server adapter list", async () => {
-    readdirSyncSpy.mockReturnValue(["old-adapter.js", "other.txt"]);
-    fetchMock.mockResolvedValue(makeAdapterListResponse([]));
-    await syncCliAdapters("http://server");
-    expect(unlinkSyncSpy).toHaveBeenCalledWith(
-      expect.stringContaining("old-adapter.js")
-    );
-    expect(unlinkSyncSpy).not.toHaveBeenCalledWith(expect.stringContaining("other.txt"));
-  });
-
-  test("does not remove local adapter if still present in server list", async () => {
-    readdirSyncSpy.mockReturnValue(["my-adapter.js"]);
-    fetchMock
-      .mockResolvedValueOnce(makeAdapterListResponse([makeCLIAdapter({ name: "my-adapter" })]))
-      .mockResolvedValueOnce({ ok: true, json: async () => ({ source: "" }) });
-    await syncCliAdapters("http://server");
-    expect(unlinkSyncSpy).not.toHaveBeenCalled();
-  });
-
-  test("handles multiple adapters: syncs cli, ignores server-context", async () => {
-    fetchMock
-      .mockResolvedValueOnce(
-        makeAdapterListResponse([
-          makeCLIAdapter({ name: "cli-one" }),
-          { name: "srv", execution_context: "server" },
-          makeCLIAdapter({ name: "cli-two" }),
-        ])
-      )
-      .mockResolvedValueOnce({ ok: true, json: async () => ({ source: "" }) })
-      .mockResolvedValueOnce({ ok: true, json: async () => ({ source: "" }) });
-    const result = await syncCliAdapters("http://server");
-    expect(result).toMatchObject({ total: 2, synced: 2, failed: 0 });
   });
 });
