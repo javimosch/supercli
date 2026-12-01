@@ -1,0 +1,90 @@
+{
+  "name": "squawk",
+  "version": "0.1.0",
+  "description": "Lint Postgres migrations and SQL for unsafe changes, with JSON findings",
+  "source": "https://github.com/sbdchd/squawk",
+  "checks": [
+    {
+      "type": "binary",
+      "name": "squawk"
+    }
+  ],
+  "install_guidance": {
+    "plugin": "squawk",
+    "binary": "squawk",
+    "check": "squawk --version",
+    "install_steps": [
+      "curl -fsSLO https://github.com/sbdchd/squawk/releases/download/v2.74.0/squawk-linux-x64",
+      "echo \"62e2df12169cfdc77bb5f151261cdce419db9b72c49816d6fbcc421314bf1083  squawk-linux-x64\" | sha256sum -c -",
+      "install -m 755 squawk-linux-x64 ~/.local/bin/squawk",
+      "Verify: squawk --version",
+      "supercli plugins install ./plugins/squawk --on-conflict replace --json"
+    ],
+    "note": "Steps are for Linux x86_64, pinned to v2.74.0."
+  },
+  "learn": {
+    "file": "skills/quickstart/SKILL.md"
+  },
+  "commands": [
+    {
+      "namespace": "squawk",
+      "adapter": "process",
+      "resource": "self",
+      "action": "version",
+      "description": "Print squawk version",
+      "adapterConfig": {
+        "command": "squawk",
+        "baseArgs": [
+          "--version"
+        ],
+        "missingDependencyHelp": "Install squawk: see 'supercli plugins learn squawk'"
+      },
+      "args": []
+    },
+    {
+      "namespace": "squawk",
+      "adapter": "process",
+      "resource": "sql",
+      "action": "lint",
+      "description": "Lint a SQL file. Findings (including syntax errors) exit 0",
+      "adapterConfig": {
+        "command": "bash",
+        "baseArgs": [
+          "-c",
+          "[ -f \"$1\" ] || { echo \"SQL file not found: $1\" >&2; exit 1; }; out=$(squawk --reporter json -- \"$1\"); rc=$?; case \"$rc:$out\" in 0:*|1:\\[*) printf '%s\\n' \"$out\";; *) printf '%s\\n' \"$out\" >&2; exit 1;; esac",
+          "squawk"
+        ],
+        "positionalArgs": [
+          "file"
+        ],
+        "cwd": "invoke_cwd",
+        "timeout_ms": 180000,
+        "missingDependencyHelp": "Install squawk: see 'supercli plugins learn squawk'"
+      },
+      "args": [
+        {
+          "name": "file",
+          "type": "string",
+          "required": true,
+          "description": "SQL file",
+          "positional": true
+        }
+      ]
+    },
+    {
+      "namespace": "squawk",
+      "adapter": "process",
+      "resource": "_",
+      "action": "_",
+      "description": "Passthrough to squawk CLI (no safety checks)",
+      "adapterConfig": {
+        "command": "squawk",
+        "passthrough": true,
+        "cwd": "invoke_cwd",
+        "timeout_ms": 180000,
+        "missingDependencyHelp": "Install squawk: see 'supercli plugins learn squawk'"
+      },
+      "args": []
+    }
+  ]
+}

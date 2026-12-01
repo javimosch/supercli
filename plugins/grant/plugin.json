@@ -1,0 +1,122 @@
+{
+  "name": "grant",
+  "version": "0.1.0",
+  "description": "List and check dependency licenses in local directories and SBOM files, with JSON output",
+  "source": "https://github.com/anchore/grant",
+  "checks": [
+    {
+      "type": "binary",
+      "name": "grant"
+    }
+  ],
+  "install_guidance": {
+    "plugin": "grant",
+    "binary": "grant",
+    "check": "grant --version",
+    "install_steps": [
+      "curl -fsSLO https://github.com/anchore/grant/releases/download/v0.8.0/grant_0.8.0_linux_amd64.tar.gz",
+      "curl -fsSLO https://github.com/anchore/grant/releases/download/v0.8.0/grant_0.8.0_checksums.txt",
+      "sha256sum -c --ignore-missing grant_0.8.0_checksums.txt",
+      "tar xzf grant_0.8.0_linux_amd64.tar.gz grant",
+      "install -m 755 grant ~/.local/bin/grant",
+      "Verify: grant --version",
+      "supercli plugins install ./plugins/grant --on-conflict replace --json"
+    ],
+    "note": "Steps are for Linux x86_64, pinned to v0.8.0."
+  },
+  "learn": {
+    "file": "skills/quickstart/SKILL.md"
+  },
+  "commands": [
+    {
+      "namespace": "grant",
+      "adapter": "process",
+      "resource": "self",
+      "action": "version",
+      "description": "Print grant version",
+      "adapterConfig": {
+        "command": "grant",
+        "baseArgs": [
+          "--version"
+        ],
+        "missingDependencyHelp": "Install grant: see 'supercli plugins learn grant'"
+      },
+      "args": []
+    },
+    {
+      "namespace": "grant",
+      "adapter": "process",
+      "resource": "license",
+      "action": "list",
+      "description": "List licenses found in a local path",
+      "adapterConfig": {
+        "command": "bash",
+        "baseArgs": [
+          "-c",
+          "[ -e \"$1\" ] || { echo \"path not found: $1\" >&2; exit 1; }; out=$(grant list \"$1\" -o json); rc=$?; flat=$(printf '%s' \"$out\" | tr -d '[:space:]'); case \"$flat\" in \"\"|*'\"packages\":{\"cataloged\":0,\"total\":0,'*) echo \"grant found no packages in $1; not a valid result\" >&2; exit 1;; esac; [ \"$rc\" -eq 0 ] || { printf '%s\\n' \"$out\" >&2; exit 1; }; printf '%s\\n' \"$out\"",
+          "grant"
+        ],
+        "positionalArgs": [
+          "target"
+        ],
+        "cwd": "invoke_cwd",
+        "timeout_ms": 180000,
+        "missingDependencyHelp": "Install grant: see 'supercli plugins learn grant'"
+      },
+      "args": [
+        {
+          "name": "target",
+          "type": "string",
+          "required": true,
+          "description": "Local file or directory",
+          "positional": true
+        }
+      ]
+    },
+    {
+      "namespace": "grant",
+      "adapter": "process",
+      "resource": "license",
+      "action": "check",
+      "description": "Check licenses against policy. Non-compliance exits 0: read the status",
+      "adapterConfig": {
+        "command": "bash",
+        "baseArgs": [
+          "-c",
+          "[ -e \"$1\" ] || { echo \"path not found: $1\" >&2; exit 1; }; out=$(grant check \"$1\" -o json); rc=$?; flat=$(printf '%s' \"$out\" | tr -d '[:space:]'); case \"$flat\" in \"\"|*'\"packages\":{\"cataloged\":0,\"total\":0,'*) echo \"grant found no packages in $1; not a valid result\" >&2; exit 1;; esac; [ \"$rc\" -eq 1 ] && case \"$flat\" in *'\"status\":\"noncompliant\"'*) rc=0;; esac; [ \"$rc\" -eq 0 ] || { printf '%s\\n' \"$out\" >&2; exit 1; }; printf '%s\\n' \"$out\"",
+          "grant"
+        ],
+        "positionalArgs": [
+          "target"
+        ],
+        "cwd": "invoke_cwd",
+        "timeout_ms": 180000,
+        "missingDependencyHelp": "Install grant: see 'supercli plugins learn grant'"
+      },
+      "args": [
+        {
+          "name": "target",
+          "type": "string",
+          "required": true,
+          "description": "Local file or directory",
+          "positional": true
+        }
+      ]
+    },
+    {
+      "namespace": "grant",
+      "adapter": "process",
+      "resource": "_",
+      "action": "_",
+      "description": "Passthrough to grant CLI (no safety checks)",
+      "adapterConfig": {
+        "command": "grant",
+        "passthrough": true,
+        "cwd": "invoke_cwd",
+        "timeout_ms": 180000,
+        "missingDependencyHelp": "Install grant: see 'supercli plugins learn grant'"
+      },
+      "args": []
+    }
+  ]
+}

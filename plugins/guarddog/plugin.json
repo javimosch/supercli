@@ -1,0 +1,118 @@
+{
+  "name": "guarddog",
+  "version": "0.1.0",
+  "description": "Check npm and PyPI packages for signs of malicious code, with JSON results",
+  "source": "https://github.com/DataDog/guarddog",
+  "checks": [
+    {
+      "type": "binary",
+      "name": "guarddog"
+    }
+  ],
+  "install_guidance": {
+    "plugin": "guarddog",
+    "binary": "guarddog",
+    "check": "guarddog --version",
+    "install_steps": [
+      "pipx install guarddog==3.2.0",
+      "Verify: guarddog --version",
+      "supercli plugins install ./plugins/guarddog --on-conflict replace --json"
+    ],
+    "note": "Needs Python and pipx; pinned to 3.2.0. Registry scans need network access."
+  },
+  "learn": {
+    "file": "skills/quickstart/SKILL.md"
+  },
+  "commands": [
+    {
+      "namespace": "guarddog",
+      "adapter": "process",
+      "resource": "self",
+      "action": "version",
+      "description": "Print guarddog version",
+      "adapterConfig": {
+        "command": "guarddog",
+        "baseArgs": [
+          "--version"
+        ],
+        "missingDependencyHelp": "Install guarddog: see 'supercli plugins learn guarddog'"
+      },
+      "args": []
+    },
+    {
+      "namespace": "guarddog",
+      "adapter": "process",
+      "resource": "pypi",
+      "action": "scan",
+      "description": "Scan a PyPI package or local source. Fails if guarddog reports errors",
+      "adapterConfig": {
+        "command": "bash",
+        "baseArgs": [
+          "-c",
+          "out=$(guarddog pypi scan \"$1\" --output-format=json); rc=$?; if [ \"$rc\" -ne 0 ] || ! printf '%s' \"$out\" | grep -qF '\"errors\": {}'; then echo \"guarddog scan failed or incomplete\" >&2; printf '%s\\n' \"$out\" >&2; exit 1; fi; printf '%s\\n' \"$out\"",
+          "guarddog"
+        ],
+        "positionalArgs": [
+          "target"
+        ],
+        "cwd": "invoke_cwd",
+        "timeout_ms": 180000,
+        "missingDependencyHelp": "Install guarddog: see 'supercli plugins learn guarddog'"
+      },
+      "args": [
+        {
+          "name": "target",
+          "type": "string",
+          "required": true,
+          "description": "Package name or local path",
+          "positional": true
+        }
+      ]
+    },
+    {
+      "namespace": "guarddog",
+      "adapter": "process",
+      "resource": "npm",
+      "action": "scan",
+      "description": "Scan an npm package or local source. Fails if guarddog reports errors",
+      "adapterConfig": {
+        "command": "bash",
+        "baseArgs": [
+          "-c",
+          "out=$(guarddog npm scan \"$1\" --output-format=json); rc=$?; if [ \"$rc\" -ne 0 ] || ! printf '%s' \"$out\" | grep -qF '\"errors\": {}'; then echo \"guarddog scan failed or incomplete\" >&2; printf '%s\\n' \"$out\" >&2; exit 1; fi; printf '%s\\n' \"$out\"",
+          "guarddog"
+        ],
+        "positionalArgs": [
+          "target"
+        ],
+        "cwd": "invoke_cwd",
+        "timeout_ms": 180000,
+        "missingDependencyHelp": "Install guarddog: see 'supercli plugins learn guarddog'"
+      },
+      "args": [
+        {
+          "name": "target",
+          "type": "string",
+          "required": true,
+          "description": "Package name or local path",
+          "positional": true
+        }
+      ]
+    },
+    {
+      "namespace": "guarddog",
+      "adapter": "process",
+      "resource": "_",
+      "action": "_",
+      "description": "Passthrough to guarddog CLI (no safety checks)",
+      "adapterConfig": {
+        "command": "guarddog",
+        "passthrough": true,
+        "cwd": "invoke_cwd",
+        "timeout_ms": 180000,
+        "missingDependencyHelp": "Install guarddog: see 'supercli plugins learn guarddog'"
+      },
+      "args": []
+    }
+  ]
+}

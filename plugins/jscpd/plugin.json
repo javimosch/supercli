@@ -1,0 +1,91 @@
+{
+  "name": "jscpd",
+  "version": "0.1.0",
+  "description": "Detect copy-pasted code across many languages, with a JSON duplication report",
+  "source": "https://github.com/kucherenko/jscpd",
+  "checks": [
+    {
+      "type": "binary",
+      "name": "jscpd"
+    }
+  ],
+  "install_guidance": {
+    "plugin": "jscpd",
+    "binary": "jscpd",
+    "check": "jscpd --version",
+    "install_steps": [
+      "curl -fsSLO https://github.com/kucherenko/jscpd/releases/download/v5.4.3/jscpd-linux-x64-musl.tar.gz",
+      "echo \"291452d6005e3fa17b531552bf76f87ff85bc4ae31533e0c17a7997f84079868  jscpd-linux-x64-musl.tar.gz\" | sha256sum -c -",
+      "tar xzf jscpd-linux-x64-musl.tar.gz jscpd",
+      "install -m 755 jscpd ~/.local/bin/jscpd",
+      "Verify: jscpd --version",
+      "supercli plugins install ./plugins/jscpd --on-conflict replace --json"
+    ],
+    "note": "Steps are for Linux x86_64, pinned to v5.4.3."
+  },
+  "learn": {
+    "file": "skills/quickstart/SKILL.md"
+  },
+  "commands": [
+    {
+      "namespace": "jscpd",
+      "adapter": "process",
+      "resource": "self",
+      "action": "version",
+      "description": "Print jscpd version",
+      "adapterConfig": {
+        "command": "jscpd",
+        "baseArgs": [
+          "--version"
+        ],
+        "missingDependencyHelp": "Install jscpd: see 'supercli plugins learn jscpd'"
+      },
+      "args": []
+    },
+    {
+      "namespace": "jscpd",
+      "adapter": "process",
+      "resource": "code",
+      "action": "duplicates",
+      "description": "Return the JSON duplication report for a path. Fails if no files were analyzed",
+      "adapterConfig": {
+        "command": "bash",
+        "baseArgs": [
+          "-c",
+          "[ -e \"$1\" ] || { echo \"path not found: $1\" >&2; exit 1; }; d=$(mktemp -d) || exit 1; trap 'rm -rf \"$d\"' EXIT; jscpd --reporters json --output \"$d\" --report-name report --fail-on-empty --silent -- \"$1\" >\"$d/log\" 2>&1; rc=$?; if [ \"$rc\" -ne 0 ] || [ ! -f \"$d/report.json\" ]; then echo \"jscpd failed or analyzed no files: $1\" >&2; grep \"^Error\" \"$d/log\" >&2; exit 1; fi; cat \"$d/report.json\"",
+          "jscpd"
+        ],
+        "positionalArgs": [
+          "target"
+        ],
+        "cwd": "invoke_cwd",
+        "timeout_ms": 180000,
+        "missingDependencyHelp": "Install jscpd: see 'supercli plugins learn jscpd'"
+      },
+      "args": [
+        {
+          "name": "target",
+          "type": "string",
+          "required": true,
+          "description": "Local file or directory",
+          "positional": true
+        }
+      ]
+    },
+    {
+      "namespace": "jscpd",
+      "adapter": "process",
+      "resource": "_",
+      "action": "_",
+      "description": "Passthrough to jscpd CLI (no safety checks)",
+      "adapterConfig": {
+        "command": "jscpd",
+        "passthrough": true,
+        "cwd": "invoke_cwd",
+        "timeout_ms": 180000,
+        "missingDependencyHelp": "Install jscpd: see 'supercli plugins learn jscpd'"
+      },
+      "args": []
+    }
+  ]
+}
