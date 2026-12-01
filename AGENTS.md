@@ -230,9 +230,13 @@ If `install_guidance` is defined in `plugin.json` but no separate `install-guida
 
 ## Plugin Count
 
-- Total plugins: ~5,046
-- Short descriptions (<30 chars): ~807 (target: 0)
-- Avg description length: 72 chars (target: 80+)
+Don't hardcode plugin counts. `plugins/catalog.json` (`count`) is the source of truth.
+In `README.md` and `docs/index.html`, wrap any count in
+`<!-- plugin-count -->…<!-- /plugin-count -->`; elsewhere write "thousands of plugins".
+
+- `node scripts/sync-plugin-count.js` rewrites marked text (CI does this after regenerating the catalog)
+- `node scripts/sync-plugin-count.js --check` fails on stale or unmarked counts
+- `git config core.hooksPath .githooks` enables the pre-push hook that updates the GitHub repo description
 
 ## Other Agent Instructions
 

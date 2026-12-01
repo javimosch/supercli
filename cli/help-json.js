@@ -50,8 +50,8 @@ function buildCapabilities(config, hasServer) {
       no_llm_discovery: true
     },
     token_optimization: {
-      context_mode: "Use supercli MCP context-mode when calling supercli CLI commands that produce verbose output (e.g., supercli commands, supercli plugins explore). SuperCLI has 350+ plugins, so command output can be large. Context-mode reduces token usage by up to 98% by indexing content instead of showing it in conversation.",
-      when_to_use: ["supercli commands (350+ plugins)", "supercli plugins explore", "supercli commands --query <keyword>", "Any supercli command with large output", "Repeated searches across plugins"],
+      context_mode: "Use supercli MCP context-mode when calling supercli CLI commands that produce verbose output (e.g., supercli commands, supercli plugins explore). SuperCLI has thousands of plugins, so command output can be large. Context-mode reduces token usage by up to 98% by indexing content instead of showing it in conversation.",
+      when_to_use: ["supercli commands (thousands of plugins)", "supercli plugins explore", "supercli commands --query <keyword>", "Any supercli command with large output", "Repeated searches across plugins"],
       quick_start: "sc mcp call --mcp-server context-mode --tool ctx_batch_execute --input-json '{\"commands\": [{\"label\": \"Commands\", \"command\": \"supercli commands --json\"}], \"queries\": [\"<search terms>\"]}' --json",
       learn_more: "supercli skills teach context-mode:quickstart"
     },

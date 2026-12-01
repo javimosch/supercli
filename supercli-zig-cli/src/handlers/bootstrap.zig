@@ -56,7 +56,7 @@ pub fn handleBootstrap(gpa: std.mem.Allocator, mode: output.Mode) void {
     jw.endObject() catch return;
     jw.objectField("feature_notes") catch return;
     jw.beginArray() catch return;
-    jw.write("plugins explore: searches ~/.supercli/plugins/bundled/ catalog (~3000 plugins)") catch return;
+    jw.write("plugins explore: searches ~/.supercli/plugins/bundled/ catalog") catch return;
     jw.write("plugins install: delegates to 'sc plugins install' (Node.js sc required)") catch return;
     jw.write("plugins list: shows installed plugins from plugins.lock.json") catch return;
     jw.write("positional args: schema-defined positional args are passed correctly") catch return;

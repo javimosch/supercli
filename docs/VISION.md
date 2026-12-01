@@ -12,7 +12,7 @@ subtitle: "From distribution monopoly to platform"
 
 ## The bet
 
-SuperCLI has already won the **distribution** game: 6,000+ plugins, 8,000+
+SuperCLI has already won the **distribution** game: thousands of plugins and
 commands, the largest open-source CLI ecosystem in the world. Every tool an
 agent needs is one `sc <namespace>` away.
 
@@ -24,7 +24,7 @@ plugin author publishes to.
 
 **One sentence:** *SuperCLI is the universal agent-CLI runtime — every agent
 starts with `sc`, every tool is one call away, every MCP client gets all
-6,000+ tools for free.*
+thousands of tools for free.*
 
 ## The direction (what "done" looks like)
 
@@ -33,7 +33,7 @@ starts with `sc`, every tool is one call away, every MCP client gets all
    sc Node.js) means the agent picks the right runtime for the job without
    leaving the ecosystem.
 
-2. **Every MCP client gets all 6,000+ tools.** `sc-machin mcp serve` exposes
+2. **Every MCP client gets all of those tools.** `sc-machin mcp serve` exposes
    the full command surface as MCP tools. Claude Code, Claude Desktop, any MCP
    client — one config line, the whole ecosystem.
 
@@ -76,7 +76,7 @@ an agent can't work without is platform.
 
 | Capability | Status | Notes |
 |---|---|---|
-| **Distribution** — 6,000+ plugins, 8,000+ commands | ✅ | Won. The moat. |
+| **Distribution** — Thousands of plugins | ✅ | Won. The moat. |
 | **Multi-runtime** — sc, sc-zig, sc-machin | ✅ | Same plugin state, same envelope. Cross-runtime `alternatives` in `--json`. |
 | **MCP server** — `sc-machin mcp serve` | ✅ | All commands as MCP tools. JSON-RPC 2.0 over stdio. |
 | **Semantic skill discovery** — `skills.match` | ✅ | Built into sc-machin. Searches 7 skill dirs. |
@@ -97,7 +97,7 @@ an agent can't work without is platform.
 
 - **Not building a better CLI.** The CLI is done. We're building the runtime
   layer on top of it.
-- **Not competing with MCP.** We're the largest MCP server (6,000+ tools via
+- **Not competing with MCP.** We're the largest MCP server (thousands of tools via
   `sc-machin mcp serve`). MCP is the protocol; SuperCLI is the content.
 - **Not building a new plugin format.** The `plugin.json` + `meta.json`
   convention works. The `sc store` will use it, not replace it.

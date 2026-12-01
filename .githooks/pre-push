@@ -1,0 +1,18 @@
+#!/bin/sh
+# Keep the GitHub repo description's plugin count current.
+# Enable once per clone: git config core.hooksPath .githooks
+# Best effort: this hook never blocks a push.
+
+remote_url="$2"
+case "$remote_url" in
+  *javimosch/supercli|*javimosch/supercli.git) ;;
+  *) exit 0 ;;
+esac
+
+while read -r _local_ref _local_sha remote_ref _remote_sha; do
+  if [ "$remote_ref" = "refs/heads/master" ]; then
+    node "$(git rev-parse --show-toplevel)/scripts/sync-plugin-count.js" --github >/dev/null ||
+      echo "plugin-count: could not update the GitHub description (push continues)" >&2
+  fi
+done
+exit 0
