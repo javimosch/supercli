@@ -5,10 +5,22 @@ set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 tmp="$(mktemp -d)"
-trap 'rm -rf "$tmp"' EXIT
+server_pid=""
+cleanup() {
+  status=$?
+  set +e
+  if [ -n "$server_pid" ]; then
+    kill "$server_pid" 2>/dev/null
+    wait "$server_pid" 2>/dev/null
+  fi
+  rm -rf "$tmp"
+  exit "$status"
+}
+trap cleanup EXIT
 mkdir -p "$tmp/home/.supercli/adapters" "$tmp/prefix"
 
 cd "$root"
+node scripts/check-package.js
 tarball="$tmp/$(npm pack --silent --ignore-scripts --pack-destination "$tmp" | tail -1)"
 
 export HOME="$tmp/home" npm_config_prefix="$tmp/prefix" npm_config_cache="$tmp/cache"
@@ -40,3 +52,21 @@ node -e '
     console.log("ok: custom adapter via vm2")
   }).catch(e => { console.error("FAIL: custom adapter:", e.message); process.exit(1) })
 ' "$pkg"
+
+# The server ships in the same package: start it and load its pages
+port="$(node -e 'const s=require("net").createServer().listen(0,()=>{console.log(s.address().port);s.close()})')"
+PORT="$port" SUPERCLI_STORAGE_DIR="$tmp/storage" node "$pkg/server/app.js" >"$tmp/server.log" 2>&1 &
+server_pid=$!
+base="http://127.0.0.1:$port"
+for _ in $(seq 1 60); do
+  curl -sf -o /dev/null "$base/llms.txt" && break
+  sleep 0.5
+done
+for route in /llms.txt /api /; do
+  if ! curl -sf -o /dev/null "$base$route"; then
+    echo "FAIL: server GET $route" >&2
+    cat "$tmp/server.log" >&2
+    exit 1
+  fi
+  echo "ok: server GET $route"
+done
