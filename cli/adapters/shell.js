@@ -1,21 +1,12 @@
 "use strict";
 
 const { spawn } = require("child_process")
-
-function interpolateScript(script, flags) {
-  let out = script
-  for (const [k, v] of Object.entries(flags)) {
-    if (["human", "json", "compact"].includes(k)) continue
-    const value = String(v).replace(/"/g, '\\"')
-    out = out.replaceAll(`{{${k}}}`, value)
-  }
-  return out
-}
+const { buildScript } = require("../shell-template")
 
 async function execute(cmd, flags) {
   const cfg = cmd.adapterConfig || {}
   const shellBin = cfg.shell || "bash"
-  const script = interpolateScript(cfg.script, flags)
+  const { script, env: argEnv } = buildScript(cfg.script, flags)
   const timeoutMs = Number(cfg.timeout_ms) > 0 ? Number(cfg.timeout_ms) : 15000
   const parseJson = cfg.parseJson !== false
 
@@ -24,7 +15,8 @@ async function execute(cmd, flags) {
   if (cmd.plugin_dir) pluginEnv.SUPERCLI_PLUGIN_DIR = cmd.plugin_dir
   if (cmd.plugin_name) pluginEnv.SUPERCLI_PLUGIN_NAME = cmd.plugin_name
   pluginEnv.SUPERCLI_INVOKE_CWD = process.cwd()
-  const env = (cfg.env && typeof cfg.env === "object") ? { ...process.env, ...cfg.env, ...pluginEnv } : { ...process.env, ...pluginEnv }
+  const extraEnv = cfg.env && typeof cfg.env === "object" ? cfg.env : {}
+  const env = { ...process.env, ...extraEnv, ...pluginEnv, ...argEnv }
 
   return new Promise((resolve, reject) => {
     const child = spawn(shellBin, ["-lc", script], {

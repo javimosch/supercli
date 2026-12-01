@@ -165,3 +165,11 @@ The server exposes the following API endpoints for custom adapters:
 - `POST /api/adapters/:name/packages` - Add package
 - `DELETE /api/adapters/:name/packages/:package` - Remove package
 - `POST /api/adapters/execute` - Execute adapter (for CLI delegation)
+
+## Shell adapter placeholders
+
+`{{name}}` in a shell script is replaced by a reference to an environment variable, so a
+flag value is always data and always a single argument. `{{#name}}...{{/name}}` keeps its
+body only when the flag is given. Scripts that mix placeholders with command substitution,
+here-documents, arithmetic, `[[ ]]`, `${...}`, `eval`, `sh -c` or `ssh` are rejected. The
+program you pass a value to can still interpret it, e.g. a value starting with `-`.

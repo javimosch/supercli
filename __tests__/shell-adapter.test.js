@@ -28,7 +28,9 @@ describe("shell adapter", () => {
 
     const result = await promise
     expect(result).toEqual({ raw: "hello world\\\"quoted" })
-    expect(spawn).toHaveBeenCalledWith("bash", ["-lc", "echo world\\\"quoted"], expect.anything())
+    // The value travels in the environment, never in the script text
+    expect(spawn).toHaveBeenCalledWith("bash", ["-lc", 'echo "${SUPERCLI_ARG_0}"'],
+      expect.objectContaining({ env: expect.objectContaining({ SUPERCLI_ARG_0: 'world"quoted' }) }))
   })
 
   test("handles JSON parsing", async () => {
