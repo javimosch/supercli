@@ -4,6 +4,7 @@ const { hubFetch } = require("./hub-fetch");
 const path = require("path")
 const fs = require("fs")
 const { validateAdapterConfig } = require("./adapter-schema")
+const { findAdapter, assertTrusted } = require("./adapter-trust")
 
 // Adapter registry — lazy-loaded
 const ADAPTERS = {
@@ -114,16 +115,14 @@ async function executeWorkflow(workflow, flags, context, steps) {
 }
 
 async function executeCustomAdapter(adapterName, cmd, flags, context) {
-  let localAdapterPath = path.join(process.cwd(), ".supercli", "adapters", `${adapterName}.js`)
-  
-  if (!fs.existsSync(localAdapterPath)) {
-    const os = require("os")
-    localAdapterPath = path.join(os.homedir(), ".supercli", "adapters", `${adapterName}.js`)
-  }
-  
-  if (fs.existsSync(localAdapterPath)) {
+  const localAdapterPath = findAdapter(adapterName)
+
+  if (localAdapterPath) {
+    // Read once: the content that is approved is the content that runs
+    const source = fs.readFileSync(localAdapterPath, "utf-8")
+    assertTrusted(adapterName, localAdapterPath, source)
     // Execute locally using vm2
-    return executeLocalAdapter(localAdapterPath, cmd, flags, context)
+    return executeLocalAdapter(localAdapterPath, source, cmd, flags, context)
   }
   
   // If server is available, delegate to server
@@ -154,8 +153,7 @@ async function executeCustomAdapter(adapterName, cmd, flags, context) {
   })
 }
 
-async function executeLocalAdapter(adapterPath, cmd, flags, context) {
-  const source = fs.readFileSync(adapterPath, "utf-8")
+async function executeLocalAdapter(adapterPath, source, cmd, flags, context) {
   
   // Extract metadata from adapter (first comment block if exists)
   const metadataMatch = source.match(/\/\*\*?\s*\n([\s\S]*?)\n\s*\*\//)

@@ -11,6 +11,7 @@ const { loadConfig, syncConfig, showConfig, setMcpServer, removeMcpServer, listM
 const { handleMcpRegistryCommand } = require("./mcp-local");
 const { handlePluginsCommand } = require("./plugins-command");
 const { handleServerCommand } = require("./server-command");
+const { handleAdaptersCommand } = require("./adapter-trust");
 const { handleRunCommand } = require("./run");
 const { handleHarnessOnboard, handleHarnessOffboard } = require("./harness-onboard");
 const { handleAskCommand } = require("./ask");
@@ -248,6 +249,7 @@ async function main() {
       return;
     }
     if (positional[0] === "plugins") { await handlePluginsCommand({ positional, flags, humanMode, output, outputHumanTable, outputError }); return; }
+    if (positional[0] === "adapters") { await handleAdaptersCommand({ positional, humanMode, output, outputError }); return; }
     if (positional[0] === "server")  { await handleServerCommand({ positional, flags, humanMode, output, outputHumanTable, outputError }); return; }
     if (positional[0] === "onboard") { await handleHarnessOnboard({ positional, flags, humanMode, output, outputError }); return; }
     if (positional[0] === "offboard") { await handleHarnessOffboard({ positional, flags, humanMode, output, outputError }); return; }

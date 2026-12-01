@@ -2,6 +2,26 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.35.0] - 2026-12-01
+
+### Security
+
+- **Server: fixed command injection in adapter package management.** Anyone with a valid API key could
+  run commands on the server host through package names or versions. Upgrade. If keys were held by
+  anyone you don't trust with the host, rotate them and check the server.
+- Adapter package install and uninstall now accept only npm registry packages and plain versions, run
+  without a shell, and never run install scripts. Packages that need install scripts may not work.
+  Pruning can only remove packages.
+- Fixed stored script injection in dashboard pages.
+- **Breaking: local custom adapters need approval before they run.** Review the file, then run
+  `sc adapters trust <name>` (`sc adapters list` shows what's pending). Changed files, including sync
+  updates, need approval again. Approval doesn't cover other files or packages an adapter loads. In
+  disposable CI where you control every adapter, `SUPERCLI_TRUST_ADAPTERS=all` turns the check off.
+
+### Fixed
+
+- Scoped packages can be removed from the dashboard.
+
 ## [1.34.0] - 2026-12-01
 
 ### Deprecated

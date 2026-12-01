@@ -105,7 +105,7 @@ grant itself anything**.
 |---|---|---|---|
 | 0 | Fix the package, lazy-load `vm2`, safe sync | Done (1.32.2) | — |
 | 1 | `process` gaps: stdin, timeouts, output limit | Done (1.32.3) | — |
-| 2. Verify and harden | The unchecked items above; threat tests in Docker; package installation hardening | Results recorded; blockers listed; hardening tested | 2–3 days |
+| 2. Verify and harden | The unchecked items above; threat tests in Docker. Package installation hardening and local approval are done (1.35.0) | Results recorded; blockers listed | 1–2 days |
 | 3. Opt-in runner | Runner, staging, fail-closed errors, local grants, setup command; `SUPERCLI_ADAPTER_RUNTIME=cell` | Tests with a real `cell` cover isolation, grants, timeouts and exit codes in CI on Linux x86_64 | 4–7 days |
 | 4. Default | `cell` by default in the CLI and server; warn on `vm2` use; migration guide | An example adapter with packages and network access migrates; JSON output stays valid | 3–5 days |
 | 5. Remove | Drop `vm2` and the old runtime in a major release | Not before 2027-03-01, and only after one released version with `cell` as default | 1–2 days |
@@ -119,7 +119,9 @@ Estimates are rough and exclude changes needed in `cell` and the notice period.
 3. Server adapters stay off unless the operator enables them and `cell` works.
 4. Notice before removing `vm2`: 90 days, ending 2027-03-01.
 
-Open: should custom adapters require local approval even before phase 4?
+5. Local adapters require approval even before `cell` is the default. Implemented in 1.35.0:
+   `sc adapters trust <name>`. It covers the adapter file only; phase 3 extends grants to packages,
+   hosts and variables.
 
 ## Not included
 

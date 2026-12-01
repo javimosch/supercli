@@ -219,6 +219,7 @@ describe("executor", () => {
   })
 
   test("handles custom adapter loading", async () => {
+    process.env.SUPERCLI_TRUST_ADAPTERS = "all" // approval is covered in adapter-trust.test.js
     const fs = require("fs")
     const cmd = { adapter: "custom-adapter", namespace: "test", resource: "res", action: "act" }
     
@@ -237,6 +238,7 @@ describe("executor", () => {
   })
 
   test("handles custom adapter loading fallback to home directory", async () => {
+    process.env.SUPERCLI_TRUST_ADAPTERS = "all" // approval is covered in adapter-trust.test.js
     const fs = require("fs")
     const os = require("os")
     const cmd = { adapter: "custom-fallback", namespace: "test", resource: "res", action: "act" }

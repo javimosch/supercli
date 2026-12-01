@@ -45,6 +45,10 @@ cat > "$HOME/.supercli/adapters/smoke.js" <<'JS'
 async function execute(cmd, flags) { return { echoed: flags.word } }
 JS
 pkg="$tmp/prefix/lib/node_modules/superacli"
+# Custom adapters need local approval: refused first, then trusted through the CLI
+if "$sc" adapters list --json | grep -q '"state":"trusted"'; then echo "FAIL: adapter trusted by default" >&2; exit 1; fi
+"$sc" adapters trust smoke --json >/dev/null
+echo "ok: adapter approval"
 node -e '
   const { execute } = require(process.argv[1] + "/cli/executor")
   execute({ adapter: "smoke", adapterConfig: {} }, { word: "hi" }, {}).then(r => {

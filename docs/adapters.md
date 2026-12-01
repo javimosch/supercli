@@ -7,6 +7,22 @@
 
 Custom adapters are JavaScript modules that extend supercli's execution capabilities. They can be created and managed entirely through the server UI, with integrated code editing, package management, and sandboxed execution.
 
+## Approving local adapters
+
+A local adapter runs only after you approve it, because it can arrive with a cloned project or a
+server sync.
+
+```bash
+sc adapters list            # name, file and state: trusted, changed or untrusted
+sc adapters trust my-adapter
+sc adapters revoke my-adapter
+```
+
+Approval covers that file's path and contents; any change, including a sync update, needs approval
+again. It does **not** cover other files or packages the adapter loads. Review before trusting, and
+don't let an agent approve adapters for you. For disposable CI environments where you control every
+adapter, `SUPERCLI_TRUST_ADAPTERS=all` turns the check off. Server-side execution isn't affected.
+
 ## Overview
 
 Custom adapters allow you to define custom execution logic for commands. Unlike built-in adapters (http, openapi, mcp, shell, process), custom adapters are user-defined JavaScript functions that can:
