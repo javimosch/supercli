@@ -36,6 +36,7 @@ app.use(express.json({ limit: "20mb" }));
 app.use(express.urlencoded({ extended: true, limit: "20mb" }));
 
 app.set("view engine", "ejs");
+app.locals.safeJson = require("./safeJson");
 app.set("views", path.join(__dirname, "views"));
 
 // Static file serving - must be before API routes

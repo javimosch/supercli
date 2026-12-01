@@ -18,6 +18,7 @@ jest.mock("../server/services/pluginResourceService", () => ({
 
 jest.mock("express", () => {
   const mApp = {
+    locals: {},
     use: jest.fn(),
     set: jest.fn(),
     get: jest.fn(),

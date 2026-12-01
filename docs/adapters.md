@@ -190,3 +190,13 @@ program you pass a value to can still interpret it, e.g. a value starting with `
   2 seconds. Commands configured as `detached` or `noTimeout` are unaffected until they use
   a timeout. A process that detaches itself first may escape.
 
+## Server adapter packages: restrictions
+
+- Only npm registry packages: a name, optionally with a version, `^` or `~` range, or tag.
+  URLs, git, local paths and flags are rejected.
+- Install scripts never run (`--ignore-scripts`). Packages that need them, such as many native
+  modules, may not work.
+- Pruning can only remove packages.
+- This guards installation only. Any valid API key has full control of the server, because it can
+  run adapter code. Only give keys to people and machines you trust that far.
+
