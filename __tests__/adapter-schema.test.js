@@ -57,9 +57,9 @@ describe("adapter-schema", () => {
     expect(() =>
       validateAdapterConfig({
         adapter: "process",
-        adapterConfig: { command: "a", timeout_ms: 200000 },
+        adapterConfig: { command: "a", timeout_ms: 3600001 },
       }),
-    ).toThrow(/cannot exceed 180000ms/);
+    ).toThrow(/cannot exceed 3600000ms/);
   });
 
   test("http adapter validation", () => {
@@ -111,15 +111,15 @@ describe("adapter-schema", () => {
     expect(() =>
       validateAdapterConfig({
         adapter: "mcp",
-        adapterConfig: { tool: "t", server: "s", timeout_ms: 180000 },
+        adapterConfig: { tool: "t", server: "s", timeout_ms: 3600000 },
       }),
     ).not.toThrow();
     expect(() =>
       validateAdapterConfig({
         adapter: "mcp",
-        adapterConfig: { tool: "t", server: "s", timeout_ms: 180001 },
+        adapterConfig: { tool: "t", server: "s", timeout_ms: 3600001 },
       }),
-    ).toThrow(/cannot exceed 180000ms/);
+    ).toThrow(/cannot exceed 3600000ms/);
   });
 
   test("process adapter validation", () => {

@@ -8,15 +8,26 @@
     "method": "go",
     "command": "go install github.com/antonmedv/walk@latest"
   },
-  "commands": {
-    "open": {
-      "command": "walk",
-      "description": "Open walk file manager in current directory"
-    },
-    "open-path": {
-      "command": "walk {path}",
-      "description": "Open walk at specific path",
-      "args": ["path"]
+  "commands": [
+    {
+      "namespace": "walk",
+      "resource": "_",
+      "action": "_",
+      "description": "Passthrough to walk CLI",
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "walk",
+        "passthrough": true,
+        "timeout_ms": 120000,
+        "missingDependencyHelp": "Install walk and make sure it is on PATH"
+      },
+      "args": []
     }
-  }
+  ],
+  "checks": [
+    {
+      "type": "binary",
+      "name": "walk"
+    }
+  ]
 }

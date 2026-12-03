@@ -38,7 +38,8 @@ function validateCommonConfig(adapterName, config) {
     if (typeof config.timeout_ms !== "number" || Number.isNaN(config.timeout_ms) || config.timeout_ms <= 0) {
       throw asInvalid("adapterConfig.timeout_ms must be a positive number")
     }
-    const maxTimeoutMs = ["mcp", "process", "shell"].includes(adapterName) ? 180000 : 15000
+    // Builds, downloads and scans legitimately run for many minutes
+    const maxTimeoutMs = ["mcp", "process", "shell"].includes(adapterName) ? 3600000 : 15000
     if (config.timeout_ms > maxTimeoutMs) {
       throw asInvalid(`adapterConfig.timeout_ms cannot exceed ${maxTimeoutMs}ms`)
     }

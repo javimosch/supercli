@@ -1,5 +1,6 @@
 "use strict";
 
+const { validateAdapterConfig, SUPPORTED_ADAPTERS } = require("./adapter-schema")
 const fs = require("fs");
 const path = require("path");
 const os = require("os");
@@ -16,6 +17,24 @@ function resolveManifestPath(ref) {
   const st = fs.statSync(base);
   if (st.isDirectory()) return path.join(base, "plugin.json");
   return base;
+}
+
+// A command that can never run would otherwise install as "undefined.undefined.undefined"
+// and overwrite other broken ones.
+function assertRunnable(command, index) {
+  let problem = null
+  if (!command || !command.namespace || !command.resource || !command.action) problem = "missing namespace, resource or action"
+  else if (command.type !== "workflow") {
+    if (!command.adapter) problem = "missing adapter"
+    else if (SUPPORTED_ADAPTERS.includes(command.adapter)) {
+      try { validateAdapterConfig(command) } catch (err) { problem = err.message }
+    }
+  }
+  if (problem) {
+    throw Object.assign(new Error(`Invalid plugin manifest: command #${index + 1} ${problem}`), {
+      code: 85, type: "invalid_argument", recoverable: false,
+    })
+  }
 }
 
 function parseManifestFile(manifestPath) {
@@ -36,6 +55,7 @@ function parseManifestFile(manifestPath) {
       recoverable: false,
     });
   }
+  raw.commands.forEach((command, index) => assertRunnable(command, index))
   if (raw.server_resources) {
     if (typeof raw.server_resources !== "object" || Array.isArray(raw.server_resources)) {
       throw Object.assign(new Error("Invalid plugin manifest: server_resources must be an object"), {

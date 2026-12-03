@@ -271,7 +271,7 @@ describe("plugins-manager", () => {
   describe("Installation Main Flow", () => {
     const manifest = {
       name: "p1",
-      commands: [{ namespace: "n", resource: "r", action: "a" }]
+      commands: [{ namespace: "n", resource: "r", action: "a", adapter: "process", adapterConfig: { command: "x" } }]
     }
 
     beforeEach(() => {

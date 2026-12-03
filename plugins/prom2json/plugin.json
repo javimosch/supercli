@@ -4,46 +4,139 @@
   "description": "Convert Prometheus metrics to JSON format for parsing and processing",
   "commands": [
     {
-      "name": "convert",
+      "namespace": "prom2json",
+      "resource": "run",
+      "action": "convert",
       "description": "Convert Prometheus metrics URL to JSON",
-      "binary": "prom2json",
-      "args": ["{{.url}}"],
-      "output_format": "json"
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "prom2json",
+        "baseArgs": [],
+        "positionalArgs": [
+          "url"
+        ],
+        "timeout_ms": 120000,
+        "missingDependencyHelp": "Install prom2json and make sure it is on PATH"
+      },
+      "args": [
+        {
+          "name": "url",
+          "type": "string",
+          "required": true,
+          "positional": true
+        }
+      ]
     },
     {
-      "name": "convert-file",
+      "namespace": "prom2json",
+      "resource": "run",
+      "action": "convert-file",
       "description": "Convert Prometheus metrics file to JSON",
-      "binary": "prom2json",
-      "args": ["{{.file}}"],
-      "output_format": "json"
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "prom2json",
+        "baseArgs": [],
+        "positionalArgs": [
+          "file"
+        ],
+        "timeout_ms": 120000,
+        "missingDependencyHelp": "Install prom2json and make sure it is on PATH"
+      },
+      "args": [
+        {
+          "name": "file",
+          "type": "string",
+          "required": true,
+          "positional": true
+        }
+      ]
     },
     {
-      "name": "convert-stdin",
+      "namespace": "prom2json",
+      "resource": "run",
+      "action": "convert-stdin",
       "description": "Convert Prometheus metrics from stdin to JSON",
-      "binary": "prom2json",
-      "args": [],
-      "output_format": "json"
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "prom2json",
+        "baseArgs": [],
+        "timeout_ms": 120000,
+        "missingDependencyHelp": "Install prom2json and make sure it is on PATH"
+      },
+      "args": []
     },
     {
-      "name": "convert-tls",
-      "description": "Convert HTTPS metrics with TLS client authentication",
-      "binary": "prom2json",
-      "args": ["--cert", "{{.cert}}", "--key", "{{.key}}", "{{.url}}"],
-      "output_format": "json"
-    },
-    {
-      "name": "convert-insecure",
+      "namespace": "prom2json",
+      "resource": "run",
+      "action": "convert-insecure",
       "description": "Convert HTTPS metrics without TLS validation (testing only)",
-      "binary": "prom2json",
-      "args": ["--accept-invalid-cert", "{{.url}}"],
-      "output_format": "json"
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "prom2json",
+        "baseArgs": [
+          "--accept-invalid-cert"
+        ],
+        "positionalArgs": [
+          "url"
+        ],
+        "timeout_ms": 120000,
+        "missingDependencyHelp": "Install prom2json and make sure it is on PATH"
+      },
+      "args": [
+        {
+          "name": "url",
+          "type": "string",
+          "required": true,
+          "positional": true
+        }
+      ]
     },
     {
-      "name": "convert-utf8",
+      "namespace": "prom2json",
+      "resource": "run",
+      "action": "convert-utf8",
       "description": "Convert metrics with UTF-8 escaping scheme",
-      "binary": "prom2json",
-      "args": ["--escaping", "allow-utf-8", "{{.url}}"],
-      "output_format": "json"
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "prom2json",
+        "baseArgs": [
+          "--escaping",
+          "allow-utf-8"
+        ],
+        "positionalArgs": [
+          "url"
+        ],
+        "timeout_ms": 120000,
+        "missingDependencyHelp": "Install prom2json and make sure it is on PATH"
+      },
+      "args": [
+        {
+          "name": "url",
+          "type": "string",
+          "required": true,
+          "positional": true
+        }
+      ]
+    },
+    {
+      "namespace": "prom2json",
+      "resource": "_",
+      "action": "_",
+      "description": "Passthrough to prom2json CLI",
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "prom2json",
+        "passthrough": true,
+        "timeout_ms": 120000,
+        "missingDependencyHelp": "Install prom2json and make sure it is on PATH"
+      },
+      "args": []
+    }
+  ],
+  "checks": [
+    {
+      "type": "binary",
+      "name": "prom2json"
     }
   ]
 }

@@ -8,21 +8,26 @@
     "method": "cargo",
     "command": "cargo install kreuzberg-cli"
   },
-  "commands": {
-    "extract": {
-      "command": "kreuzberg extract {file}",
-      "description": "Extract text from document",
-      "args": ["file"]
-    },
-    "metadata": {
-      "command": "kreuzberg metadata {file}",
-      "description": "Extract metadata from document",
-      "args": ["file"]
-    },
-    "batch": {
-      "command": "kreuzberg batch {directory}",
-      "description": "Process multiple documents in directory",
-      "args": ["directory"]
+  "commands": [
+    {
+      "namespace": "kreuzberg",
+      "resource": "_",
+      "action": "_",
+      "description": "Passthrough to kreuzberg CLI",
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "kreuzberg",
+        "passthrough": true,
+        "timeout_ms": 120000,
+        "missingDependencyHelp": "Install kreuzberg and make sure it is on PATH"
+      },
+      "args": []
     }
-  }
+  ],
+  "checks": [
+    {
+      "type": "binary",
+      "name": "kreuzberg"
+    }
+  ]
 }

@@ -8,23 +8,26 @@
     "method": "npm",
     "command": "npm install -g resume-cli"
   },
-  "commands": {
-    "init": {
-      "command": "resume init",
-      "description": "Create a new resume.json file"
-    },
-    "export": {
-      "command": "resume export {filename}",
-      "description": "Export resume to PDF or HTML",
-      "args": ["filename"]
-    },
-    "serve": {
-      "command": "resume serve",
-      "description": "Serve resume locally for preview"
-    },
-    "validate": {
-      "command": "resume validate",
-      "description": "Validate resume.json format"
+  "commands": [
+    {
+      "namespace": "resume-cli",
+      "resource": "_",
+      "action": "_",
+      "description": "Passthrough to resume CLI",
+      "adapter": "process",
+      "adapterConfig": {
+        "command": "resume",
+        "passthrough": true,
+        "timeout_ms": 120000,
+        "missingDependencyHelp": "Install resume and make sure it is on PATH"
+      },
+      "args": []
     }
-  }
+  ],
+  "checks": [
+    {
+      "type": "binary",
+      "name": "resume"
+    }
+  ]
 }
