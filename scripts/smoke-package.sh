@@ -45,6 +45,14 @@ cat > "$HOME/.supercli/adapters/smoke.js" <<'JS'
 async function execute(cmd, flags) { return { echoed: flags.word } }
 JS
 pkg="$tmp/prefix/lib/node_modules/superacli"
+# Journey: install a plugin into the packaged CLI and run it
+mkdir -p "$HOME/demo"
+printf '%s' '{"name":"demo","commands":[{"namespace":"demo","resource":"say","action":"hi","adapter":"process","adapterConfig":{"command":"echo","baseArgs":["journey-ok"]}},{"namespace":"demo","resource":"_","action":"_","adapter":"process","adapterConfig":{"command":"echo","passthrough":true}}]}' > "$HOME/demo/plugin.json"
+"$sc" plugins install "$HOME/demo/plugin.json" --json >/dev/null
+"$sc" demo say hi --json | grep -q journey-ok
+"$sc" demo _ _ kept --flag value --json | grep -q 'kept --flag value'
+echo "ok: install and run a plugin"
+
 # Custom adapters need local approval: refused first, then trusted through the CLI
 if "$sc" adapters list --json | grep -q '"state":"trusted"'; then echo "FAIL: adapter trusted by default" >&2; exit 1; fi
 "$sc" adapters trust smoke --json >/dev/null

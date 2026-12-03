@@ -32,8 +32,6 @@ async function handlePluginsCommand(options) {
   const flags = options.flags || {}
   const subcommand = positional[1]
 
-  // If unknown subcommand, fall through to help display
-
   function parseBooleanFlag(name, value) {
     if (value === undefined) return null
     const raw = String(value).trim().toLowerCase()
@@ -302,6 +300,13 @@ async function handlePluginsCommand(options) {
     } catch (err) {
       outputError({ code: err.code || 105, type: err.type || "integration_error", message: err.message, recoverable: err.recoverable !== false, suggestions: err.suggestions })
     }
+    return true
+  }
+
+  // A typo must not look like success to an agent
+  if (subcommand && subcommand !== "help") {
+    outputError({ code: 85, type: "invalid_argument", message: `Unknown plugins subcommand: ${subcommand}`, recoverable: false,
+      suggestions: ["Subcommands: list, explore, install, remove, show, doctor, learn, update"] })
     return true
   }
 

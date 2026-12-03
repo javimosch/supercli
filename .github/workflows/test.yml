@@ -5,11 +5,15 @@ on: [push, pull_request]
 jobs:
   node:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["20", "24"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: ${{ matrix.node }}
       - name: Check public plugin counts
         run: node scripts/sync-plugin-count.js --check
       - name: Install dependencies

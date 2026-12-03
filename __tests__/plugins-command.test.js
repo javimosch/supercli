@@ -317,18 +317,15 @@ describe("plugins-command", () => {
     expect(mockOutputError).toHaveBeenCalledWith(expect.objectContaining({ code: 85 }))
   })
 
-  test("unknown subcommand shows help", async () => {
-    await handlePluginsCommand({
-      positional: ["plugins", "unknown"],
-      humanMode: false,
-      output: mockOutput,
-      outputHumanTable: mockOutputHumanTable,
-      outputError: mockOutputError
-    })
+  test.each([[["plugins"]], [["plugins", "help"]]])("%j shows help", async (positional) => {
+    await handlePluginsCommand({ positional, humanMode: false, output: mockOutput, outputHumanTable: mockOutputHumanTable, outputError: mockOutputError })
     expect(mockOutputError).not.toHaveBeenCalled()
-    expect(mockOutput).toHaveBeenCalledWith(expect.objectContaining({
-      subcommands: expect.any(Array),
-      usage: expect.any(String)
-    }))
+    expect(mockOutput).toHaveBeenCalledWith(expect.objectContaining({ subcommands: expect.any(Array), usage: expect.any(String) }))
+  })
+
+  test("unknown subcommand is an error", async () => {
+    await handlePluginsCommand({ positional: ["plugins", "unknown"], humanMode: false, output: mockOutput, outputHumanTable: mockOutputHumanTable, outputError: mockOutputError })
+    expect(mockOutputError).toHaveBeenCalledWith(expect.objectContaining({ code: 85 }))
+    expect(mockOutput).not.toHaveBeenCalled()
   })
 })

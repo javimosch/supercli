@@ -11,7 +11,7 @@ There are three implementations of `sc`. Pick the one that fits your use case:
 | Execute plugin commands | ✅ | ✅ | ✅ |
 | Plugin install | ✅ (delegates to `sc`) | ✅ native | ✅ (delegates to `sc`) |
 | Plugin update (`plugins update`) | ✅ native | ✅ native | ✅ (delegates to `sc`) |
-| MCP server (`mcp serve`) | ❌ | ✅ | ✅ |
+| MCP server (`mcp serve`) | ❌ | ❌ | ✅ |
 | MCP client adapter | ❌ | ✅ | ❌ |
 | HTTP adapter | ❌ | ✅ | ❌ |
 | Built-in `skills.match` tool | ❌ | ❌ | ✅ |
