@@ -84,6 +84,19 @@ jobs:
           done
           echo "✓ All binaries verified"
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Gate on tests and parity with the built binary
+        run: |
+          reported="$(supercli-zig-cli/zig-out/release/sc-zig-linux-amd64 version --json)"
+          want="${GITHUB_REF_NAME#v}"; want="${want%-zig}"
+          grep -q "\"version\":\"$want\"" <<<"$reported" || { echo "tag $GITHUB_REF_NAME but binary says $reported"; exit 1; }
+          (cd supercli-zig-cli && zig build test)
+          npm ci
+          SC_ZIG="$PWD/supercli-zig-cli/zig-out/release/sc-zig-linux-amd64" npm run stability
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v1
         with:

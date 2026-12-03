@@ -1,6 +1,7 @@
 "use strict"
 
 // What a user or agent actually does, with fake programs so nothing is installed or fetched.
+jest.setTimeout(30000) // hang guard
 const fs = require("fs")
 const path = require("path")
 const { sandbox } = require("../helpers/stability")

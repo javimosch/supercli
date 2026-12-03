@@ -11,7 +11,7 @@ const output = @import("output.zig");
 
 const ENDPOINT_DEFAULT = "https://grange.intrane.fr/t";
 const RELAY_DEFAULT = "https://feedback.intrane.fr";
-const VERSION = "0.1.0";
+const VERSION = @import("handlers/bootstrap.zig").VERSION;
 const FLUSH_INTERVAL_S: i64 = 3600;
 const TRIM_LINES = 1000;
 const TRIM_KEEP = 500;

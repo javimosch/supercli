@@ -18,7 +18,7 @@ pub fn handleHelpJson(gpa: std.mem.Allocator) void {
     jw.write("sc-zig") catch return;
 
     jw.objectField("version") catch return;
-    jw.write("0.1.1") catch return;
+    jw.write(@import("bootstrap.zig").VERSION) catch return;
 
     // cli-output-spec §4: .commands must be present in the catalog
     jw.objectField("commands") catch return;

@@ -2,11 +2,11 @@
 const std = @import("std");
 const output = @import("../output.zig");
 
-pub const VERSION = "0.1.2";
+pub const VERSION = "0.1.3";
 
 pub fn handleBootstrap(gpa: std.mem.Allocator, mode: output.Mode) void {
     if (mode == .human) {
-        output.writeLine("\n  SuperCLI (Zig) v0.1.2\n");
+        output.writeLine("\n  SuperCLI (Zig) v" ++ VERSION ++ "\n");
         output.writeLine("  Fast single-binary implementation of the SuperCLI core.");
         output.writeLine("  Reads ~/.supercli/plugins/plugins.lock.json\n");
         output.writeLine("  Usage: sc-zig <namespace> <resource> <action> [--flags]");
@@ -74,7 +74,7 @@ pub fn handleBootstrap(gpa: std.mem.Allocator, mode: output.Mode) void {
 
 pub fn handleVersionInfo(gpa: std.mem.Allocator, mode: output.Mode) void {
     if (mode == .human) {
-        output.writeLine("SuperCLI (Zig) v0.1.2");
+        output.writeLine("SuperCLI (Zig) v" ++ VERSION);
         output.writeLine("Implementation: Zig 0.16.0");
         output.writeLine("Binary: sc-zig");
         return;

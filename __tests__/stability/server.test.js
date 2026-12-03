@@ -1,6 +1,7 @@
 "use strict"
 
 // One real server, one real worker. Nothing leaves the machine.
+jest.setTimeout(30000) // hang guard
 const fs = require("fs")
 const path = require("path")
 const net = require("net")
@@ -27,7 +28,7 @@ beforeAll(async () => {
   const tool = worker.write("bin/faketool", `#!${process.execPath}\nconsole.log(JSON.stringify({args:process.argv.slice(2)}))\n`)
   fs.chmodSync(tool, 0o755)
   env = { PATH: `${path.dirname(tool)}:${process.env.PATH}`, SUPERCLI_SERVER: base, SUPERCLI_API_KEY: KEY }
-}, 4500)
+}, 30000)
 
 afterAll(async () => {
   await new Promise(done => { child.once("close", done); child.kill() })

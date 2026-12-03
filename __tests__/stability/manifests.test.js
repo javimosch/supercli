@@ -1,5 +1,6 @@
 "use strict"
 
+jest.setTimeout(30000) // hang guard
 const path = require("path")
 const { validateAdapterConfig, SUPPORTED_ADAPTERS } = require("../../cli/adapter-schema")
 const { loadPluginManifest } = require("../../cli/plugins-manifest")

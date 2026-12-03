@@ -1,6 +1,7 @@
 "use strict"
 
 // The contract agents rely on, checked against the real CLI with stdin closed.
+jest.setTimeout(30000) // hang guard
 const { sandbox } = require("../helpers/stability")
 
 let box

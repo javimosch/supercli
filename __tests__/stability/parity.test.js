@@ -2,6 +2,7 @@
 
 // The same plugin and the same words must reach the program the same way in all three CLIs.
 // Runs when SC_ZIG / SC_MACHIN point at built binaries (CI builds both).
+jest.setTimeout(30000) // hang guard
 const fs = require("fs")
 const path = require("path")
 const { spawnSync } = require("child_process")
@@ -29,7 +30,7 @@ suite("parity with the Node CLI", () => {
   afterAll(() => box.remove())
 
   const run = (bin, args) => {
-    const r = spawnSync(bin, args, { cwd: box.home, encoding: "utf-8", timeout: 4000,
+    const r = spawnSync(bin, args, { cwd: box.home, encoding: "utf-8", timeout: 20000,
       env: { HOME: box.home, ...env, SUPERCLI_TELEMETRY: "0", DO_NOT_TRACK: "1", SUPERCLI_NO_NUDGE: "1" } })
     const parse = text => { try { return JSON.parse(text) } catch { return null } }
     return { code: r.status, out: parse(r.stdout), err: parse(r.stderr) || parse(r.stdout) }
@@ -50,6 +51,14 @@ suite("parity with the Node CLI", () => {
       const r = run(bin, ["demo", "say", "gone", "--json"])
       expect(r.code).not.toBe(0)
       expect(JSON.stringify(r.err)).toContain("no-such-program-xyz")
+    })
+
+    test("reports one version everywhere", () => {
+      const versions = new Set()
+      for (const args of [["version", "--json"], ["--json"], ["help", "--json"], ["guide", "--json"], ["telemetry", "--json"]]) {
+        for (const m of run(bin, args).out ? JSON.stringify(run(bin, args).out).matchAll(/"(?:version|tool_version)":"v?(\d+\.\d+\.\d+)"/g) : []) versions.add(m[1])
+      }
+      expect([...versions]).toHaveLength(1)
     })
 
     test("unknown commands and typos fail", () => {

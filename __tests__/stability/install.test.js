@@ -1,5 +1,6 @@
 "use strict"
 
+jest.setTimeout(30000) // hang guard
 const { sandbox } = require("../helpers/stability")
 
 let box

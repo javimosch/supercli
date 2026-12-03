@@ -76,6 +76,17 @@ jobs:
           if [ "${{ matrix.os }}" = "linux" ]; then ./smoke-linux.sh "$BINARY"; fi
           echo "✓ Binary verified: $BINARY"
 
+      - uses: actions/setup-node@v4
+        if: matrix.os == 'linux' && matrix.arch == 'amd64'
+        with:
+          node-version: "20"
+
+      - name: Gate on parity with the built binary
+        if: matrix.os == 'linux' && matrix.arch == 'amd64'
+        run: |
+          npm ci
+          SC_MACHIN="$PWD/supercli-machin-cli/sc-machin-linux-amd64" npm run stability
+
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:

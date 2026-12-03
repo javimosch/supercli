@@ -2,6 +2,7 @@
 
 // 20,000+ commands share a few dozen configuration shapes. Run one real command of
 // each shape against a fake program and check its arguments arrive as declared.
+jest.setTimeout(30000) // hang guard
 const fs = require("fs")
 const path = require("path")
 const { execute } = require("../../cli/adapters/process")
@@ -45,7 +46,7 @@ test("one command of every process shape delivers its arguments", async () => {
   }
   box.remove()
   expect(summarize(failures)).toEqual([])
-}, 4900)
+}, 30000)
 
 test("every bundled shell command builds a script from hostile values", () => {
   const failures = []

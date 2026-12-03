@@ -3,7 +3,7 @@
 const std = @import("std");
 const output = @import("../output.zig");
 
-const VERSION = "0.1.1";
+const VERSION = @import("bootstrap.zig").VERSION;
 
 pub fn handleGuide(gpa: std.mem.Allocator, mode: output.Mode) void {
     if (mode == .human) {

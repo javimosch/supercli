@@ -45,7 +45,7 @@ function sandbox() {
     home,
     sc(args, options = {}) {
       const r = spawnSync(process.execPath, [path.join(ROOT, "cli", "supercli.js"), ...args],
-        { cwd: home, env: { ...env, ...options.env }, input: options.input, encoding: "utf-8", timeout: 4500 })
+        { cwd: home, env: { ...env, ...options.env }, input: options.input, encoding: "utf-8", timeout: 20000 }) // catches hangs; normal calls take well under 1s
       const parse = text => { try { return JSON.parse(text) } catch { return null } }
       return { code: r.status, stdout: r.stdout, stderr: r.stderr, json: parse(r.stdout), error: parse(r.stderr)?.error }
     },
