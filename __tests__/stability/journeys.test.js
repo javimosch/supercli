@@ -14,7 +14,7 @@ beforeAll(() => {
   const cmd = (resource, action, baseArgs, extra = {}, command = "faketool") =>
     ({ namespace: "demo", resource, action, description: `${resource} ${action}`, adapter: "process", adapterConfig: { command, baseArgs, ...extra }, args: [] })
   box.write("demo/plugin.json", { name: "demo", version: "1.0.0", checks: [{ type: "binary", name: "faketool" }], commands: [
-    cmd("say", "hi", ["hi"], { positionalArgs: ["who"] }), cmd("say", "boom", ["boom"]),
+    cmd("say", "hi", ["hi"], { positionalArgs: ["who"] }), { ...cmd("say", "pin", ["pin"]), args: [{ name: "version", type: "string" }] }, cmd("say", "boom", ["boom"]),
     cmd("say", "gone", [], {}, "no-such-program-xyz"), cmd("_", "_", [], { passthrough: true })
   ] })
 })
@@ -36,11 +36,19 @@ test.each([
   [["_", "_", "sub", "--flag", "v w"], ["sub", "--flag", "v w"]],
   [["_", "_", "version", "--json"], ["version"]],
   [["_", "_", "x", "--", "--json"], ["x", "--json"]],
-  [["sub", "--flag", "v w"], ["sub", "--flag", "v w"]]
+  [["sub", "--flag", "v w"], ["sub", "--flag", "v w"]],
+  [["_", "_", "--version"], ["--version"]],
+  [["--version"], ["--version"]],
+  [["_", "_", "--server", "x"], ["--server", "x"]]
 ])("passthrough %j forwards %j", (typed, received) => {
   const run = box.sc(["demo", ...typed], { env })
   expect(run.code).toBe(0)
   expect(run.json.data.args).toEqual(received)
+})
+
+test("a command's own --version flag reaches the program", () => {
+  const run = sc("demo", "say", "pin", "--version", "2.1")
+  expect(run.json.data.args).toEqual(["pin", "--version", "2.1"])
 })
 
 test("a failing program and a missing program are reported as errors", () => {

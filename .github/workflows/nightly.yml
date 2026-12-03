@@ -1,0 +1,19 @@
+name: Nightly Real Programs
+
+# Fake programs can't show that real ones accept what SuperCLI sends
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: sudo apt-get update && sudo apt-get install -y jq ripgrep tree
+      - run: npm ci
+      - run: scripts/real-sample.sh

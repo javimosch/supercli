@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.36.0] - 2026-12-03
+
+Stability release.
+
+### Fixed
+
+- About 1,500 bundled commands in 470 plugins could never run: timeouts above the old 3-minute cap
+  (now 1 hour), 15 plugins in an unsupported format, and several broken manifests. 19 plugins that
+  couldn't be installed now can. Converted plugins mostly offer passthrough instead of named commands.
+- `sc <ns> _ _ ...` dropped everything after the first flag; `--version` and `--server` after a command
+  were taken by SuperCLI. A trailing `--json` or `--human` is still SuperCLI's.
+- Commands that declare a `version` or `format` argument now receive it.
+- Server: the clients page loads; invalid input returns 4xx; empty spec and job entries are rejected.
+
+### Changed
+
+- `plugins install` refuses commands that can never run.
+- An unknown `plugins` subcommand now fails (exit 85) instead of showing help.
+
 ## [1.35.0] - 2026-12-01
 
 ### Security

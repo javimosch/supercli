@@ -33,10 +33,19 @@ function parseArgs(argv) {
   return { flags, positional, rawArgs: argv };
 }
 
-function userFlags(flags) {
+// Reserved names a command may claim when it declares them and a value is given
+const CLAIMABLE = ["version", "format"];
+
+function declares(command, name) {
+  if (!command) return false;
+  const args = Array.isArray(command.args) ? command.args : [];
+  return args.some(a => a && a.name === name) || (command.adapterConfig?.positionalArgs || []).includes(name);
+}
+
+function userFlags(flags, command) {
   const f = {};
   for (const [k, v] of Object.entries(flags)) {
-    if (!RESERVED_FLAGS.includes(k)) f[k] = v;
+    if (!RESERVED_FLAGS.includes(k) || (CLAIMABLE.includes(k) && v !== true && declares(command, k))) f[k] = v;
   }
   return f;
 }

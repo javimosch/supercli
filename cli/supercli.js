@@ -58,7 +58,10 @@ function requireServer(message) {
 
 async function main() {
   try {
-    if (flags.server) { require("../server/app.js"); return; }
+    // --server and --version are SuperCLI's only when no command was typed;
+    // otherwise they belong to the program being run
+    const bare = positional.length === 0;
+    if (bare && flags.server) { require("../server/app.js"); return; }
 
     const stdinData = await readStdin();
     if (stdinData) {
@@ -67,7 +70,7 @@ async function main() {
       }
     }
 
-    if (flags.version) {
+    if (bare && flags.version) {
       if (humanMode) {
         console.log(`SuperCLI v${CLI_VERSION}`);
         console.log("Implementation: JavaScript (Node.js)");
@@ -368,7 +371,7 @@ async function main() {
 
     if (flags.schema) { handleSchema(cmd, positional, { output }); return; }
 
-    const uFlags = userFlags(flags);
+    const uFlags = userFlags(flags, cmd);
     const remainingPositionalArgs = positional.slice(3);
     const positionalArgNames = Array.isArray(cmd.adapterConfig?.positionalArgs) ? cmd.adapterConfig.positionalArgs : [];
     if (cmd.adapterConfig && cmd.adapterConfig.passthrough !== true && remainingPositionalArgs.length > 0) {
