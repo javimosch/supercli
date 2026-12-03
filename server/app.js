@@ -75,10 +75,17 @@ app.use("/api/config", requireAuth, configRouter);
 
 app.use("/", dashboardRouter);
 
+// CLI-style error codes: 80-89 are the caller's mistake, 92 is a missing resource
+function statusFor(err) {
+  if (err.status) return err.status;
+  if (err.code >= 80 && err.code < 90) return 400;
+  return err.code === 92 ? 404 : 500;
+}
+
 // Error handler - return JSON for API requests
 app.use((err, req, res, next) => {
   if (req.path.startsWith('/api') || req.headers.accept?.includes('application/json')) {
-    res.status(err.status || 500).json({
+    res.status(statusFor(err)).json({
       error: {
         code: err.code || 500,
         type: err.type || 'internal_error',
@@ -87,7 +94,7 @@ app.use((err, req, res, next) => {
       }
     });
   } else {
-    res.status(err.status || 500).render('error', { message: err.message || 'Internal server error' });
+    res.status(statusFor(err)).render('error', { message: err.message || 'Internal server error' });
   }
 });
 

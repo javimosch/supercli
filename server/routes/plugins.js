@@ -189,6 +189,37 @@ router.post("/upload", requireAuth, async (req, res) => {
   }
 })
 
+// List clients endpoint. Must stay above "/:name", which would capture it.
+router.get("/clients", requireAuth, async (req, res) => {
+  try {
+    const storage = getStorage()
+    const clientKeys = await storage.listKeys("client:")
+    const clients = []
+    
+    for (const key of clientKeys) {
+      try {
+        const client = await storage.get(key)
+        if (client && client.client_id) {
+          clients.push(client)
+        }
+      } catch (err) {
+        // Skip if client read fails
+      }
+    }
+    
+    // Sort by last_seen descending
+    clients.sort((a, b) => new Date(b.last_seen) - new Date(a.last_seen))
+    
+    if (req.query.format !== "json" && req.accepts("html") && !req.xhr && !req.headers["x-requested-with"]) {
+      return res.render("clients", { clients })
+    }
+    
+    res.json({ clients })
+  } catch (err) {
+    handleError(res, err)
+  }
+})
+
 router.get("/:name", requireAuth, async (req, res) => {
   try {
     const plugin = await getServerPlugin(req.params.name)
@@ -306,37 +337,6 @@ router.post("/client-resources", requireAuth, async (req, res) => {
     
     await bumpVersion()
     res.json({ ok: true, ...results })
-  } catch (err) {
-    handleError(res, err)
-  }
-})
-
-// List clients endpoint
-router.get("/clients", async (req, res) => {
-  try {
-    const storage = getStorage()
-    const clientKeys = await storage.listKeys("client:")
-    const clients = []
-    
-    for (const key of clientKeys) {
-      try {
-        const client = await storage.get(key)
-        if (client && client.client_id) {
-          clients.push(client)
-        }
-      } catch (err) {
-        // Skip if client read fails
-      }
-    }
-    
-    // Sort by last_seen descending
-    clients.sort((a, b) => new Date(b.last_seen) - new Date(a.last_seen))
-    
-    if (req.query.format !== "json" && req.accepts("html") && !req.xhr && !req.headers["x-requested-with"]) {
-      return res.render("clients", { clients })
-    }
-    
-    res.json({ clients })
   } catch (err) {
     handleError(res, err)
   }

@@ -29,6 +29,7 @@ router.post("/", async (req, res) => {
   try {
     const storage = getStorage()
     const { name, url, auth, pluginSource } = req.body
+    if (!name || !url) return res.status(400).json({ error: "OpenAPI spec requires name and url" })
     const key = `spec:${name}`
     // Support both simple string auth and object auth
     const authValue = auth || "none"

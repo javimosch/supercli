@@ -8,6 +8,7 @@ router.post("/", async (req, res) => {
   try {
     const storage = getStorage()
     const { command, args, status, duration_ms, timestamp, plan_id, error, client_id } = req.body
+    if (!command) return res.status(400).json({ error: "A job log entry requires command" })
     
     // Generate a unique sequential-ish ID
     const jobId = `job:${Date.now()}_${Math.random().toString(36).substring(2, 9)}`

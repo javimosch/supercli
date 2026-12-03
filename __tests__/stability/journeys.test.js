@@ -73,3 +73,9 @@ test.each([["commands"], ["plugins", "list"]])("a corrupted lock file gives a cl
   expect(r.stderr).not.toMatch(/^\s+at .+:\d+:\d+/m)
   expect(r.json || r.error).toBeTruthy()
 })
+
+test.each([["999.0.0", false], ["0.0.1", true]])("update check against registry version %s: up to date = %s", (version, current) => {
+  const url = `data:application/json,${encodeURIComponent(JSON.stringify({ version }))}`
+  const r = box.sc(["update", "--check", "--json"], { env: { SUPERCLI_UPDATE_URL: url } })
+  expect(r.json.data.up_to_date).toBe(current)
+})
