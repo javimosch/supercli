@@ -8,7 +8,9 @@ const { spawnSync } = require("child_process")
 const { sandbox } = require("../helpers/stability")
 
 const others = [["sc-zig", process.env.SC_ZIG], ["sc-machin", process.env.SC_MACHIN]].filter(([, bin]) => bin)
+// describe.each rejects an empty table, even inside a skipped block
 const suite = others.length ? describe : describe.skip
+const clis = others.length ? others : [["no native CLI configured", null]]
 
 suite("parity with the Node CLI", () => {
   let box, env
@@ -34,7 +36,7 @@ suite("parity with the Node CLI", () => {
   }
   const received = out => out?.data?.args || out?.args
 
-  describe.each(others)("%s", (_, bin) => {
+  describe.each(clis)("%s", (_, bin) => {
     test.each([
       [["demo", "say", "hi", "--who", "bob", "--json"], ["hi", "bob"]],
       [["demo", "say", "hi", "--who", "a b; echo x", "--json"], ["hi", "a b; echo x"]],
