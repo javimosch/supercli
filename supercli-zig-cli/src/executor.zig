@@ -96,6 +96,18 @@ pub fn buildFlagArgs(
     return result.toOwnedSlice(gpa);
 }
 
+// Positional names come from adapterConfig.positionalArgs first (their order
+// matters), then any other args[] definitions.
+pub fn withPositionalNames(gpa: std.mem.Allocator, names: []const []const u8, defs: []const ArgDef) ![]ArgDef {
+    var list: std.ArrayList(ArgDef) = .empty;
+    for (names) |name| try list.append(gpa, .{ .name = name, .positional = true });
+    next: for (defs) |def| {
+        for (names) |name| if (std.mem.eql(u8, name, def.name)) continue :next;
+        try list.append(gpa, def);
+    }
+    return list.toOwnedSlice(gpa);
+}
+
 // Execute a command via the process adapter.
 // Returns ExecResult. Caller owns any allocations inside.
 pub fn executeProcess(
@@ -271,6 +283,7 @@ pub const AdapterConfig = struct {
     command: []const u8 = "",
     base_args: [][]const u8 = &.{},
     arg_defs: []ArgDef = &.{},   // from plugin args[] — used to detect positional args
+    positional_names: [][]const u8 = &.{}, // adapterConfig.positionalArgs, in order
     passthrough: bool = false,
     parse_json: bool = true,
     timeout_ms: u64 = 15000,
@@ -364,6 +377,18 @@ pub fn parseAdapterConfig(gpa: std.mem.Allocator, raw: ?std.json.Value) !Adapter
                 else => {},
             };
             cfg.base_args = try base.toOwnedSlice(gpa);
+        },
+        else => {},
+    };
+
+    if (obj.get("positionalArgs")) |v| switch (v) {
+        .array => |arr| {
+            var names: std.ArrayList([]const u8) = .empty;
+            for (arr.items) |item| switch (item) {
+                .string => |s| try names.append(gpa, try gpa.dupe(u8, s)),
+                else => {},
+            };
+            cfg.positional_names = try names.toOwnedSlice(gpa);
         },
         else => {},
     };

@@ -36,3 +36,26 @@ jobs:
       - name: Run Zig tests
         working-directory: supercli-zig-cli
         run: zig build test
+
+  # Builds the native CLIs and checks they pass arguments the same way as Node
+  parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.16.0
+      - name: Build sc-zig
+        working-directory: supercli-zig-cli
+        run: zig build -Doptimize=ReleaseSafe
+      - name: Build sc-machin
+        run: |
+          curl -fsSL -o /tmp/machin https://github.com/javimosch/machin/releases/download/v0.142.1/machin-v0.142.1-linux-amd64
+          chmod +x /tmp/machin
+          supercli-machin-cli/build-linux-static.sh /tmp/machin
+      - run: npm ci
+      - name: Stability suite with parity
+        run: SC_ZIG="$PWD/supercli-zig-cli/zig-out/bin/sc-zig" SC_MACHIN="$PWD/supercli-machin-cli/sc-machin" npm run stability

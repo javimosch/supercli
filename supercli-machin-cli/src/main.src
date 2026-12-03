@@ -206,7 +206,14 @@ func main() {
         // informational only for this dispatch path today.
     }
 
-    result := run_command(cmd.adapterConfig, pa.flag_vals)
+    result := ExecOutcome{}
+    // "<ns> _ _ ..." forwards the words as typed; rebuilding them from parsed
+    // flags lost positional words.
+    if res == "_" && act == "_" && cmd.adapterConfig.passthrough {
+        result = run_explicit(cmd.adapterConfig, explicit_words(argv))
+    } else {
+        result = run_command(cmd.adapterConfig, pa.flag_vals)
+    }
     if result.ran_passthrough {
         sc_tel_finish("run", result.exit_code)
         exit(result.exit_code)

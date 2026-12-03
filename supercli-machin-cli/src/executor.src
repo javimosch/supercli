@@ -122,6 +122,58 @@ func render_exec_human(result) {
     if len(result.stderr) > 0 { write(2, result.stderr) }
 }
 
+// explicit_words returns what follows "<ns> _ _" exactly as typed. A trailing
+// --json or --human is SuperCLI's output flag; after "--" nothing is touched.
+// Mirrors cli/namespace-passthrough.js.
+func explicit_words(argv) (words) {
+    words = []string{}
+    seen := 0
+    i := 0
+    n := len(argv)
+    for i < n {
+        if seen == 2 { words = append(words, argv[i]) }
+        else { if argv[i] == "_" { seen = seen + 1 } }
+        i = i + 1
+    }
+    kept := []string{}
+    separator := false
+    j := 0
+    m := len(words)
+    for j < m {
+        if words[j] == "--" && separator == false { separator = true }
+        else { kept = append(kept, words[j]) }
+        j = j + 1
+    }
+    end := len(kept)
+    if separator == false {
+        for end > 0 {
+            if kept[end-1] != "--json" && kept[end-1] != "--human" { break }
+            end = end - 1
+        }
+    }
+    words = []string{}
+    k := 0
+    for k < end { words = append(words, kept[k])  k = k + 1 }
+}
+
+// run_explicit runs a "<ns> _ _" passthrough with the user's words, inheriting stdio.
+func run_explicit(cfg, words) (result) {
+    parts := []string{}
+    parts = append(parts, cfg.command)
+    i := 0
+    n := len(cfg.baseArgs)
+    for i < n { parts = append(parts, cfg.baseArgs[i])  i = i + 1 }
+    j := 0
+    m := len(words)
+    for j < m { parts = append(parts, words[j])  j = j + 1 }
+    cmdline := join_shell_quoted(parts)
+    if len(cfg.cwd) > 0 && cfg.cwd != "invoke_cwd" && cfg.cwd != "plugin_dir" {
+        cmdline = "cd " + shell_quote(cfg.cwd) + " && " + cmdline
+    }
+    code := system(cmdline)
+    result = ExecOutcome{exit_code: code, ran_passthrough: true}
+}
+
 // run_command_mcp is the MCP dispatch path. For passthrough commands with
 // a __rawArgs pseudo-flag (set by the MCP server for `rtk._._`-style
 // passthrough tools), it splits the raw args string and appends each word

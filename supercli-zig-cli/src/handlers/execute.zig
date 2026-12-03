@@ -42,7 +42,7 @@ pub fn handleExecuteCommand(
         });
     }
 
-    const arg_defs = try executor.parseArgDefs(gpa, cmd.args_raw);
+    const arg_defs = try executor.withPositionalNames(gpa, acfg.positional_names, try executor.parseArgDefs(gpa, cmd.args_raw));
 
     var skip_keys: std.ArrayList([]const u8) = .empty;
     for (RESERVED_FLAGS) |k| try skip_keys.append(gpa, k);
@@ -69,6 +69,14 @@ pub fn handleExecuteCommand(
                 .code = 91,
                 .err_type = "safety_violation",
                 .message = "Interactive command blocked in non-TTY context",
+                .recoverable = false,
+            });
+        }
+        if (err == error.FileNotFound) {
+            output.exitWithError(gpa, mode, .{
+                .code = 85,
+                .err_type = "invalid_argument",
+                .message = try std.fmt.allocPrint(gpa, "Missing dependency '{s}'", .{acfg.command}),
                 .recoverable = false,
             });
         }

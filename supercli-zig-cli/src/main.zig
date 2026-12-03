@@ -22,6 +22,22 @@ const guide = @import("handlers/guide.zig");
 const telemetry = @import("telemetry.zig");
 const selfupdate = @import("selfupdate.zig");
 
+// "<ns> _ _ ...": a trailing --json or --human is SuperCLI's output flag.
+// After "--" nothing is touched. Mirrors cli/namespace-passthrough.js.
+fn explicitArgs(gpa: std.mem.Allocator, args: [][]const u8) ![][]const u8 {
+    for (args, 0..) |arg, i| {
+        if (std.mem.eql(u8, arg, "--")) {
+            var kept: std.ArrayList([]const u8) = .empty;
+            try kept.appendSlice(gpa, args[0..i]);
+            try kept.appendSlice(gpa, args[i + 1 ..]);
+            return kept.toOwnedSlice(gpa);
+        }
+    }
+    var end = args.len;
+    while (end > 0 and (std.mem.eql(u8, args[end - 1], "--json") or std.mem.eql(u8, args[end - 1], "--human"))) end -= 1;
+    return args[0..end];
+}
+
 pub fn main(init: std.process.Init) !void {
     var tel_code: u8 = 0;
     defer telemetry.finish(tel_code);
@@ -297,7 +313,9 @@ fn realMain(init: std.process.Init) !void {
             // Strip the 3 routing args (ns, res, act) from passthrough so they
             // don't get forwarded as literal arguments to the underlying CLI.
             // e.g. "sc-zig petname alias generate --words 3" → passthrough args = ["--words", "3"]
-            const cmd_passthrough_args = if (cmd_parsed.positional.len > 3) raw_argv[3..] else raw_argv[0..0];
+            const cmd_passthrough_args = if (user_passthrough and raw_argv.len > 3)
+                try explicitArgs(gpa, raw_argv[3..])
+            else if (cmd_parsed.positional.len > 3) raw_argv[3..] else raw_argv[0..0];
             try execute.handleExecuteCommand(io, gpa, mode, cmd, cmd_parsed.flags, cmd_passthrough_args, user_passthrough);
             return;
         }
