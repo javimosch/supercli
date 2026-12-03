@@ -10,7 +10,7 @@ No Node.js, no npm — a single static binary.
 ### Quick Install (curl)
 
 ```bash
-curl -sSL https://github.com/javimosch/supercli/releases/download/v0.1.0-zig/install.sh | bash
+curl -sSL https://github.com/javimosch/supercli/releases/download/v0.1.3-zig/install.sh | bash
 ```
 
 This installs as `sc-zig` (co-exists with Node.js `sc`).
@@ -18,7 +18,7 @@ This installs as `sc-zig` (co-exists with Node.js `sc`).
 ### Install and replace Node.js version
 
 ```bash
-curl -sSL https://github.com/javimosch/supercli/releases/download/v0.1.0-zig/install.sh | bash -s -- --replace
+curl -sSL https://github.com/javimosch/supercli/releases/download/v0.1.3-zig/install.sh | bash -s -- --replace
 ```
 
 This replaces the Node.js `sc` command with the Zig version.
@@ -58,7 +58,7 @@ The Zig CLI is designed for progressive adoption:
 ```bash
 # Zig version
 sc --version
-# Output: SuperCLI (Zig) v0.1.0
+# Output: SuperCLI (Zig) v0.1.3
 
 # Node.js version (if still installed)
 sc --version
@@ -69,7 +69,7 @@ sc --version
 
 ```bash
 # Option 1: During install
-curl -sSL https://github.com/javimosch/supercli/releases/download/v0.1.0-zig/install.sh | bash -s -- --replace
+curl -sSL https://github.com/javimosch/supercli/releases/download/v0.1.3-zig/install.sh | bash -s -- --replace
 
 # Option 2: After install
 sc-zig install-as-sc
@@ -173,7 +173,7 @@ The Zig version is significantly faster than the Node.js version:
 
 ## Version Compatibility
 
-- Zig version: v0.1.0 (targeting Zig 0.16.0)
+- Zig version: v0.1.3 (targeting Zig 0.16.0)
 - Node.js version: tracks main supercli releases
 - Both read the same `plugins.lock.json` format
 - Both support the same plugin storage structure

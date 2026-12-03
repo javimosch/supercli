@@ -346,7 +346,7 @@ Three implementations, all co-exist and share plugin storage at `~/.supercli/plu
 ### Option 1: Zig Version (Single Binary, Node-Free Installs)
 
 ```bash
-curl -sSL https://github.com/javimosch/supercli/releases/download/v0.1.2-zig/install.sh | bash
+curl -sSL https://github.com/javimosch/supercli/releases/download/v0.1.3-zig/install.sh | bash
 ```
 
 - ✅ Single static binary (~410KB on Linux x86_64), no Node.js required
@@ -356,7 +356,7 @@ curl -sSL https://github.com/javimosch/supercli/releases/download/v0.1.2-zig/ins
 ### Option 2: Machin Version (Fastest, MCP Server, Single Binary)
 
 ```bash
-curl -sSL https://github.com/javimosch/supercli/releases/download/v0.2.2-machin/install.sh | bash
+curl -sSL https://github.com/javimosch/supercli/releases/download/v0.2.3-machin/install.sh | bash
 ```
 
 Prebuilt for Linux x86_64 and ARM64 (static) and macOS Apple Silicon. To build from source on Linux, see the [machin CLI README](supercli-machin-cli/README.md#portable-linux-build).

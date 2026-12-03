@@ -35,9 +35,9 @@ There are three implementations of `sc`. Pick the one that fits your use case:
 **Agent install (no sudo required):**
 ```bash
 # sc-zig (recommended default)
-curl -sSL https://github.com/javimosch/supercli/releases/download/v0.1.2-zig/install.sh | bash -s -- --path ~/.local/bin
+curl -sSL https://github.com/javimosch/supercli/releases/download/v0.1.3-zig/install.sh | bash -s -- --path ~/.local/bin
 # or manual:
-curl -sL https://github.com/javimosch/supercli/releases/download/v0.1.2-zig/sc-zig-linux-amd64 -o ~/.local/bin/sc-zig && chmod +x ~/.local/bin/sc-zig
+curl -sL https://github.com/javimosch/supercli/releases/download/v0.1.3-zig/sc-zig-linux-amd64 -o ~/.local/bin/sc-zig && chmod +x ~/.local/bin/sc-zig
 
 # sc-machin (MCP server) — portable Linux build: see supercli-machin-cli/README.md
 cd supercli-machin-cli && bash build.sh
