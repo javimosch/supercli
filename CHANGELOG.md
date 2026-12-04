@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [1.36.1] - 2026-12-04
 
 ### Fixed
 
@@ -124,7 +124,7 @@ No runtime behaviour changes in this release.
 - The package now ships only the CLI, server and skills files. Development folders, local notes, a test
   database, marketing dumps, `supercli-machin-cli/` and local `server/uploads/` files are no longer included.
 
-## [Unreleased]
+## [1.36.1] - 2026-12-04
 
 ### Added
 
