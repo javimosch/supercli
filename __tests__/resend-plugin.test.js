@@ -114,7 +114,7 @@ describe("resend hybrid plugin", () => {
     expect(r.ok).toBe(false);
     const data = JSON.parse(r.output || r.stderr);
     expect(data.error.message).toContain("Missing dependency 'resend'");
-    expect(data.error.message).toContain("Please run 'dcli resend cli setup'");
+    expect(data.error.message).toContain("Please run 'sc resend cli setup'");
   });
 
   test("exposes expanded structured commands", () => {
