@@ -181,7 +181,7 @@ function getPluginLearn(pluginName) {
   const loaded = installedLoaded || resolveManifestFromRegistry(pluginName)
 
   if (!loaded) {
-    throw notFound(`Plugin '${pluginName}' not found`, ["Run: supercli plugins explore"])
+    throw notFound(`Plugin '${pluginName}' not found`, ["Run: sc plugins update", `Run: sc plugins explore --name ${pluginName}`])
   }
 
   const metaPath = path.join(path.dirname(loaded.manifestPath), "meta.json")

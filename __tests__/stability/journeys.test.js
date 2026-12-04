@@ -88,3 +88,9 @@ test.each([["999.0.0", false], ["0.0.1", true]])("update check against registry 
   const r = box.sc(["update", "--check", "--json"], { env: { SUPERCLI_UPDATE_URL: url } })
   expect(r.json.data.up_to_date).toBe(current)
 })
+
+test.each(["install", "learn"])("plugins %s of an unknown name says how to fetch plugins", verb => {
+  const run = sc("plugins", verb, "no-such-plugin-xyz")
+  expect(run.code).toBe(92)
+  expect(run.error.suggestions).toEqual(["Run: sc plugins update", "Run: sc plugins explore --name no-such-plugin-xyz"])
+})

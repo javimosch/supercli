@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Fixed
+
+- "Plugin not found" from `plugins install` and `plugins learn` now suggests `sc plugins update`, which a
+  fresh npm install needs before plugins can be installed by name.
+- Usage lines, hints and missing-dependency help no longer tell you to run the old `dcli` command.
+
 ## [1.36.0] - 2026-12-03
 
 Stability release.

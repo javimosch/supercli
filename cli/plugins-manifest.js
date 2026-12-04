@@ -182,7 +182,7 @@ function loadPluginManifest(ref, options = {}) {
       code: 92,
       type: "resource_not_found",
       recoverable: false,
-      suggestions: ["Run: dcli plugins explore"],
+      suggestions: ["Run: sc plugins update", `Run: sc plugins explore --name ${ref}`],
     });
   }
   if (registrySource.type === "git") {

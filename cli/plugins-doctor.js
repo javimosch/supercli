@@ -39,7 +39,7 @@ function doctorPlugin(name) {
       code: 92,
       type: "resource_not_found",
       recoverable: false,
-      suggestions: ["Run: dcli plugins list"],
+      suggestions: ["Run: sc plugins list"],
     });
   }
 

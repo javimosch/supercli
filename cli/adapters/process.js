@@ -171,7 +171,7 @@ async function execute(cmd, flags, context = {}) {
 
   const check = preflightBinary(binary)
   if (!check.ok) {
-    const help = cfg.missingDependencyHelp || `Run: dcli plugins doctor`
+    const help = cfg.missingDependencyHelp || `Run: sc plugins doctor`
     throw Object.assign(new Error(`Missing dependency '${binary}'. ${help}`), {
       code: 85,
       type: "invalid_argument",
@@ -309,7 +309,7 @@ async function execute(cmd, flags, context = {}) {
       settled = true
       if (timer) clearTimeout(timer)
       if (e && e.code === "ENOENT") {
-        const help = cfg.missingDependencyHelp || `Run: dcli plugins doctor`
+        const help = cfg.missingDependencyHelp || `Run: sc plugins doctor`
         reject(Object.assign(new Error(`Missing dependency '${binary}'. ${help}`), {
           code: 85,
           type: "invalid_argument",

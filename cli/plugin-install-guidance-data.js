@@ -5,8 +5,8 @@
 // for install guidance. This map is kept for legacy compatibility only.
 
 const PLUGIN_INSTALL_GUIDANCE = {
-  gwc: { plugin: "gwc", binary: "gws", check: "gws --version", install_steps: ["npm install -g @googleworkspace/cli", "gws --version"], note: "Installation is intentionally delegated to your LLM/automation flow (dcli/scli/supercli)." },
-  commiat: { plugin: "commiat", binary: "commiat", check: "commiat --version", install_steps: ["npm install -g commiat", "commiat --version"], note: "Installation is intentionally delegated to your LLM/automation flow (dcli/scli/supercli)." },
+  gwc: { plugin: "gwc", binary: "gws", check: "gws --version", install_steps: ["npm install -g @googleworkspace/cli", "gws --version"], note: "Installation is intentionally delegated to your LLM/automation flow (sc/supercli)." },
+  commiat: { plugin: "commiat", binary: "commiat", check: "commiat --version", install_steps: ["npm install -g commiat", "commiat --version"], note: "Installation is intentionally delegated to your LLM/automation flow (sc/supercli)." },
   humanenv: { plugin: "humanenv", binary: "humanenv", check: "humanenv", install_steps: ["npm install -g humanenv", "humanenv"], note: "Human must run humanenv server first and create a project in the admin UI before agent can authenticate." },
   docker: { plugin: "docker", binary: "docker", check: "docker --version", install_steps: ["docker --version"], note: "Install Docker Engine/Desktop using your OS package manager, then verify with docker --version." },
   stripe: {
@@ -53,7 +53,7 @@ const PLUGIN_INSTALL_GUIDANCE = {
       "railway --version",
       "railway login"
     ],
-    note: "If installed locally, use npx --no-install railway and ensure node_modules/.bin is in PATH for dcli plugin execution."
+    note: "If installed locally, use npx --no-install railway and ensure node_modules/.bin is in PATH for sc plugin execution."
   },
   supabase: {
     plugin: "supabase",
@@ -65,7 +65,7 @@ const PLUGIN_INSTALL_GUIDANCE = {
       "supabase --version",
       "supabase login"
     ],
-    note: "If installed locally, use npx --no-install supabase and ensure node_modules/.bin is in PATH for dcli plugin execution."
+    note: "If installed locally, use npx --no-install supabase and ensure node_modules/.bin is in PATH for sc plugin execution."
   },
   gh: {
     plugin: "gh",

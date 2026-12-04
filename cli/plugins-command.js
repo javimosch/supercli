@@ -76,7 +76,7 @@ async function handlePluginsCommand(options) {
       outputError({
         code: 85,
         type: "invalid_argument",
-        message: "Usage: dcli plugins install <name|path> [--on-conflict fail|skip|replace] OR dcli plugins install --git <repo> --manifest-path <path> [--ref <ref>]",
+        message: "Usage: sc plugins install <name|path> [--on-conflict fail|skip|replace] OR sc plugins install --git <repo> --manifest-path <path> [--ref <ref>]",
         recoverable: false
       })
       return true
@@ -232,7 +232,7 @@ async function handlePluginsCommand(options) {
   if (subcommand === "remove") {
     const name = positional[2]
     if (!name) {
-      outputError({ code: 85, type: "invalid_argument", message: "Usage: dcli plugins remove <name>", recoverable: false })
+      outputError({ code: 85, type: "invalid_argument", message: "Usage: sc plugins remove <name>", recoverable: false })
       return true
     }
     const force = !!flags.force
@@ -243,12 +243,12 @@ async function handlePluginsCommand(options) {
   if (subcommand === "show") {
     const name = positional[2]
     if (!name) {
-      outputError({ code: 85, type: "invalid_argument", message: "Usage: dcli plugins show <name>", recoverable: false })
+      outputError({ code: 85, type: "invalid_argument", message: "Usage: sc plugins show <name>", recoverable: false })
       return true
     }
     const plugin = getPlugin(name)
     if (!plugin) {
-      outputError({ code: 92, type: "resource_not_found", message: `Plugin '${name}' is not installed`, suggestions: ["Run: dcli plugins list"] })
+      outputError({ code: 92, type: "resource_not_found", message: `Plugin '${name}' is not installed`, suggestions: ["Run: sc plugins list"] })
       return true
     }
     output({ plugin, install_guidance: getPluginInstallGuidance(name) })
@@ -265,7 +265,7 @@ async function handlePluginsCommand(options) {
   if (subcommand === "learn") {
     const name = positional[2]
     if (!name) {
-      outputError({ code: 85, type: "invalid_argument", message: "Usage: dcli plugins learn <name>", recoverable: false })
+      outputError({ code: 85, type: "invalid_argument", message: "Usage: sc plugins learn <name>", recoverable: false })
       return true
     }
     const info = getPluginLearn(name)

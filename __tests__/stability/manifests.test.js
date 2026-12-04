@@ -2,6 +2,7 @@
 
 jest.setTimeout(30000) // hang guard
 const path = require("path")
+const fs = require("fs")
 const { validateAdapterConfig, SUPPORTED_ADAPTERS } = require("../../cli/adapter-schema")
 const { loadPluginManifest } = require("../../cli/plugins-manifest")
 const known = require("../helpers/known-duplicates.json")
@@ -50,4 +51,11 @@ test("no new command names claimed by two plugins", () => {
   const duplicates = [...owners].filter(([, set]) => set.size > 1).map(([id, set]) => `${id} = ${[...set].sort().join("+")}`).sort()
   // Update known-duplicates.json only when an overlap is intentional
   expect(duplicates.filter(d => !known.includes(d))).toEqual([])
+})
+
+test("no message tells users to run the old dcli command", () => {
+  const cli = fs.readdirSync(path.join(ROOT, "cli"), { recursive: true }).filter(f => f.endsWith(".js")).map(f => path.join("cli", f))
+  const plugins = manifests.map(({ name }) => path.join("plugins", name, "plugin.json"))
+  const stale = [...cli, ...plugins].filter(file => /\bdcli[ /]/.test(fs.readFileSync(path.join(ROOT, file), "utf-8")))
+  expect(stale).toEqual([])
 })
