@@ -97,6 +97,7 @@ function handleInspect(config, positional, { humanMode, output, outputError }) {
     adapterConfig: cmd.adapterConfig, args: cmd.args,
     input_schema: {
       type: "object",
+      additionalProperties: !Array.isArray(cmd.args) || cmd.adapterConfig?.passthrough === true || cmd.input_schema?.additionalProperties === true,
       properties: (cmd.args || []).reduce((acc, a) => { acc[a.name] = { type: a.type || "string" }; return acc; }, {}),
       required: (cmd.args || []).filter((a) => a.required).map((a) => a.name),
     },
@@ -126,6 +127,7 @@ function handleSchema(cmd, positional, { output }) {
     command: `${namespace}.${resource}.${action}`,
     input_schema: {
       type: "object",
+      additionalProperties: !Array.isArray(cmd.args) || cmd.adapterConfig?.passthrough === true || cmd.input_schema?.additionalProperties === true,
       properties: (cmd.args || []).reduce((acc, a) => { acc[a.name] = { type: a.type || "string" }; return acc; }, {}),
       required: (cmd.args || []).filter((a) => a.required).map((a) => a.name),
     },

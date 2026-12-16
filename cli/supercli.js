@@ -25,6 +25,7 @@ const { startDaemon, stopDaemon, getDaemonStatus, writeLog } = require("./daemon
 const { buildCapabilities } = require("./help-json");
 
 const { CLI_VERSION, parseArgs, userFlags, readStdin } = require("./arg-parser");
+const { requireValueFlags, validateCommandArguments } = require("./argument-validation");
 const { makeOutput, makeOutputError, outputHumanTable, makeStreamEmitter } = require("./output");
 const { displayJsonHelp, displayComprehensiveHelp, renderTopLevelHelp } = require("./help");
 const { handleCommandsQuery, handleInspect, handleSchema, handleNamespaceBrowse } = require("./commands-handler");
@@ -251,13 +252,17 @@ async function main() {
       await handleMcpRegistryCommand({ positional, flags, humanMode, output, outputHumanTable, outputError, setMcpServer, removeMcpServer, listMcpServers, loadConfig, executeCommand: require("./executor").execute, upsertCommand, serverUrl: SERVER || "" });
       return;
     }
-    if (positional[0] === "plugins") { await handlePluginsCommand({ positional, flags, humanMode, output, outputHumanTable, outputError }); return; }
+    if (positional[0] === "plugins") {
+      if (positional[1] === "explore") requireValueFlags(flags, ["name", "tags", "source", "limit", "offset"]);
+      await handlePluginsCommand({ positional, flags, humanMode, output, outputHumanTable, outputError }); return;
+    }
     if (positional[0] === "adapters") { await handleAdaptersCommand({ positional, humanMode, output, outputError }); return; }
     if (positional[0] === "server")  { await handleServerCommand({ positional, flags, humanMode, output, outputHumanTable, outputError }); return; }
     if (positional[0] === "onboard") { await handleHarnessOnboard({ positional, flags, humanMode, output, outputError }); return; }
     if (positional[0] === "offboard") { await handleHarnessOffboard({ positional, flags, humanMode, output, outputError }); return; }
 
     if (positional[0] === "discover") {
+      requireValueFlags(flags, ["intent", "limit"]);
       output(discoverPluginsByIntent(flags.intent ? String(flags.intent) : "", { limit: flags.limit }));
       return;
     }
@@ -298,6 +303,7 @@ async function main() {
     }
 
     if (positional[0] === "commands") {
+      requireValueFlags(flags, ["namespace", "resource", "action", "query", "limit", "offset"]);
       const config = await loadConfig(SERVER);
       handleCommandsQuery(config, flags, { humanMode, output, outputError, outputHumanTable });
       return;
@@ -374,7 +380,7 @@ async function main() {
     const uFlags = userFlags(flags, cmd);
     const remainingPositionalArgs = positional.slice(3);
     const positionalArgNames = Array.isArray(cmd.adapterConfig?.positionalArgs) ? cmd.adapterConfig.positionalArgs : [];
-    if (cmd.adapterConfig && cmd.adapterConfig.passthrough !== true && remainingPositionalArgs.length > 0) {
+    if (cmd.adapterConfig?.passthrough !== true && remainingPositionalArgs.length > 0) {
       let idx = 0;
       for (const name of positionalArgNames) {
         if (idx >= remainingPositionalArgs.length) break;
@@ -385,11 +391,7 @@ async function main() {
       if (rest.length > 0) uFlags.__positionalArgs = rest;
     }
 
-    const missingArgs = (cmd.args || []).filter((a) => a.required && !uFlags[a.name]);
-    if (missingArgs.length > 0) {
-      outputError({ code: 82, type: "validation_error", message: `Missing required arguments: ${missingArgs.map((a) => "--" + a.name).join(", ")}`, suggestions: [`Run: supercli inspect ${namespace} ${resource} ${action}`] });
-      return;
-    }
+    validateCommandArguments(cmd, uFlags);
 
     if (cmd.adapterConfig && cmd.adapterConfig.passthrough === true) uFlags.__rawArgs = remainingPositionalArgs;
 
