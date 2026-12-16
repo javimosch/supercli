@@ -53,6 +53,11 @@ describe("structured command arguments", () => {
         namespace: "fixture", resource: "say", action: "unconfigured", adapter: "process", args: [],
       },
       {
+        namespace: "fixture", resource: "say", action: "mapped", adapter: "process",
+        adapterConfig: { ...adapterConfig, positionalArgs: ["name", "count"] },
+        args: [{ name: "count", type: "integer" }],
+      },
+      {
         namespace: "fixture", resource: "say", action: "nullable", adapter: "process",
         adapterConfig: { ...adapterConfig, positionalArgs: [] }, args: [{ name: "value", type: ["string", "null"], required: true }],
       },
@@ -145,6 +150,19 @@ describe("structured command arguments", () => {
       expect(JSON.parse(result.stdout).input_schema.additionalProperties).toBe(allowed);
     },
   );
+
+  test.each([
+    ["inspect", "fixture", "say", "mapped"],
+    ["fixture", "say", "mapped", "--schema"],
+  ])("advertises every accepted positional name with declared types taking precedence: %j", (...args) => {
+    const result = invoke(args);
+    expect(result.status).toBe(0);
+    expect(JSON.parse(result.stdout).input_schema).toEqual({
+      type: "object", additionalProperties: false,
+      properties: { name: {}, count: { type: "integer" } }, required: [],
+    });
+    expect(fs.existsSync(marker)).toBe(false);
+  });
 
   test.each([
     [["discover", "--intent"], "--intent"],

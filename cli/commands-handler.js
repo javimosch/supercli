@@ -75,6 +75,17 @@ function handleCommandsQuery(config, flags, { humanMode, output, outputError, ou
   }
 }
 
+function makeInputSchema(cmd) {
+  const mapped = (cmd.adapterConfig?.positionalArgs || []).map(name => [name, {}]);
+  const declared = (cmd.args || []).map(arg => [arg.name, { type: arg.type || "string" }]);
+  return {
+    type: "object",
+    additionalProperties: !Array.isArray(cmd.args) || cmd.adapterConfig?.passthrough === true || cmd.input_schema?.additionalProperties === true,
+    properties: Object.fromEntries([...mapped, ...declared]),
+    required: (cmd.args || []).filter(arg => arg.required).map(arg => arg.name),
+  };
+}
+
 function handleInspect(config, positional, { humanMode, output, outputError }) {
   if (positional.length < 4) {
     outputError({ code: 85, type: "invalid_argument", message: "Usage: supercli inspect <namespace> <resource> <action>", recoverable: false });
@@ -95,12 +106,7 @@ function handleInspect(config, positional, { humanMode, output, outputError }) {
     action: cmd.action,
     description: cmd.description, adapter: cmd.adapter,
     adapterConfig: cmd.adapterConfig, args: cmd.args,
-    input_schema: {
-      type: "object",
-      additionalProperties: !Array.isArray(cmd.args) || cmd.adapterConfig?.passthrough === true || cmd.input_schema?.additionalProperties === true,
-      properties: (cmd.args || []).reduce((acc, a) => { acc[a.name] = { type: a.type || "string" }; return acc; }, {}),
-      required: (cmd.args || []).filter((a) => a.required).map((a) => a.name),
-    },
+    input_schema: makeInputSchema(cmd),
     side_effects: !!cmd.mutation,
     risk_level: cmd.risk_level || "safe",
   };
@@ -125,12 +131,7 @@ function handleSchema(cmd, positional, { output }) {
   output({
     version: "1.0",
     command: `${namespace}.${resource}.${action}`,
-    input_schema: {
-      type: "object",
-      additionalProperties: !Array.isArray(cmd.args) || cmd.adapterConfig?.passthrough === true || cmd.input_schema?.additionalProperties === true,
-      properties: (cmd.args || []).reduce((acc, a) => { acc[a.name] = { type: a.type || "string" }; return acc; }, {}),
-      required: (cmd.args || []).filter((a) => a.required).map((a) => a.name),
-    },
+    input_schema: makeInputSchema(cmd),
     output_schema: cmd.output || { type: "object" },
   });
 }
