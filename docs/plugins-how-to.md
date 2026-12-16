@@ -265,6 +265,26 @@ The most common adapter. Executes an external CLI binary.
 
 ## Argument Mapping
 
+### Argument validation in Node.js `sc`
+
+A direct `sc <namespace> <resource> <action>` invocation with an `args` array
+accepts only its declared argument names and `adapterConfig.positionalArgs`. Unknown flags, extra positional values, and values
+that do not match a declared primitive type fail with `invalid_argument` (exit
+85), before the adapter runs. Missing required arguments retain
+`validation_error` (exit 82); `false` and `0` are present values.
+
+A string option needs a value: `--name` alone is not a string. Numbers must be
+finite, integers must be integral, and booleans accept a bare flag or the text
+`true` and `false`. Object and array options accept JSON text or JSON stdin
+values. Validation leaves the values passed to the adapter unchanged. Existing
+application-specific type names remain accepted.
+
+Commands without an `args` array and commands with `adapterConfig.passthrough`
+retain free-form arguments. A structured command can explicitly allow extra
+named arguments with `"input_schema": { "additionalProperties": true }`;
+its declared types and positional limits still apply. `inspect` and `--schema`
+report this additional-property policy.
+
 ### Positional Arguments
 
 ```json

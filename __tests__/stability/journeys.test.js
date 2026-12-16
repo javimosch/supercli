@@ -15,7 +15,7 @@ beforeAll(() => {
   const cmd = (resource, action, baseArgs, extra = {}, command = "faketool") =>
     ({ namespace: "demo", resource, action, description: `${resource} ${action}`, adapter: "process", adapterConfig: { command, baseArgs, ...extra }, args: [] })
   box.write("demo/plugin.json", { name: "demo", version: "1.0.0", checks: [{ type: "binary", name: "faketool" }], commands: [
-    cmd("say", "hi", ["hi"], { positionalArgs: ["who"] }), { ...cmd("say", "pin", ["pin"]), args: [{ name: "version", type: "string" }] }, cmd("say", "boom", ["boom"]),
+    { ...cmd("say", "hi", ["hi"], { positionalArgs: ["who"] }), args: [{ name: "loud", type: "boolean" }] }, { ...cmd("say", "pin", ["pin"]), args: [{ name: "version", type: "string" }] }, cmd("say", "boom", ["boom"]),
     cmd("say", "gone", [], {}, "no-such-program-xyz"), cmd("_", "_", [], { passthrough: true })
   ] })
 })
