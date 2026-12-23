@@ -15,7 +15,7 @@ atto is a tiny command-line wallet for Nano (XNO). It reads the seed from standa
 `address`, `balance`, `representative` and `send` read the seed from standard input, which the passthrough does not forward, so run them with `atto` directly:
 
 ```bash
-(umask 077 && atto new > seed.txt)   # new seed, file readable only by you
+(umask 077; set -C; atto new > seed.txt)   # new seed, readable only by you; never overwrites a file
 atto address < seed.txt
 pass nano | atto address         # first address for a stored seed
 pass nano | atto -a 1 address    # address for account index 1
