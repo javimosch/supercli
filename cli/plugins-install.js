@@ -48,6 +48,7 @@ function runNodeHook(pluginName, kind, hook, scriptPath, env = {}) {
       ...env,
       SUPERCLI_PLUGIN_NAME: pluginName,
       SUPERCLI_PLUGIN_DIR: path.dirname(scriptPath),
+      ...(/uninstall/i.test(kind) ? { SUPERCLI_REMOVING_PLUGIN: pluginName } : {}),
     },
   });
 

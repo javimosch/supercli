@@ -9,10 +9,12 @@ const os = require("os");
 const fs = require("fs");
 const { spawn } = require("child_process");
 const telemetry = require("./telemetry");
+const { getSupercliHome } = require("./supercli-home");
 
-const SOCKET_PATH = path.join(os.homedir(), ".supercli", "mcp-daemon.sock");
-const PID_FILE = path.join(os.homedir(), ".supercli", "mcp-daemon.pid");
-const LOG_FILE = path.join(os.homedir(), ".supercli", "mcp-daemon.log");
+const SUPERCLI_DIR = getSupercliHome();
+const SOCKET_PATH = path.join(SUPERCLI_DIR, "mcp-daemon.sock");
+const PID_FILE = path.join(SUPERCLI_DIR, "mcp-daemon.pid");
+const LOG_FILE = path.join(SUPERCLI_DIR, "mcp-daemon.log");
 
 function ensureDir() {
   const socketPath = module.exports.SOCKET_PATH || SOCKET_PATH;

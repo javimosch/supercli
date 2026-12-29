@@ -11,12 +11,13 @@ const path = require("path");
 const os = require("os");
 const { spawn, execSync } = require("child_process");
 const { CLI_VERSION } = require("./arg-parser");
+const { getSupercliHome } = require("./supercli-home");
 
 const PKG = "superacli";
 const REGISTRY_URL = process.env.SUPERCLI_UPDATE_URL ||
   `https://registry.npmjs.org/${PKG}/latest`;
-const CACHE = path.join(os.homedir(), ".supercli", "update-cache-sc.json");
-const NUDGED = path.join(os.homedir(), ".supercli", "update-sc-nudged");
+const CACHE = path.join(getSupercliHome(), "update-cache-sc.json");
+const NUDGED = path.join(getSupercliHome(), "update-sc-nudged");
 
 const NUDGE_SKIP = new Set([
   "update", "install", "uninstall", "version", "help", "help-json",

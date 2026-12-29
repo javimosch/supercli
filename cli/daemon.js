@@ -6,8 +6,9 @@ const os = require("os");
 const { spawn } = require("child_process");
 const { getClientId, hubAuthHeaders } = require("./config-core");
 const { CLI_VERSION } = require("./arg-parser");
+const { getSupercliHome } = require("./supercli-home");
 
-const SUPERCLI_DIR = path.join(os.homedir(), ".supercli");
+const SUPERCLI_DIR = getSupercliHome();
 const LOGS_DIR = path.join(SUPERCLI_DIR, "logs");
 const PID_FILE = path.join(SUPERCLI_DIR, "daemon.pid");
 const CONFIG_FILE = path.join(SUPERCLI_DIR, "daemon.json");
