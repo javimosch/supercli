@@ -31,7 +31,7 @@ function discoverInstalledPluginProviders() {
     const addedNames = new Set()
     
     for (const [name, plugin] of Object.entries(lock.installed)) {
-      if (addedNames.has(name)) continue
+      if (addedNames.has(name) || name === process.env.SUPERCLI_REMOVING_PLUGIN) continue
       
       const resolvedFrom = plugin.resolved_from || {}
       let pluginDir = null

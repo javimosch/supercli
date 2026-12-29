@@ -12,8 +12,9 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { spawn } = require("child_process");
+const { getSupercliHome } = require("./supercli-home");
 
-const DIR = path.join(os.homedir(), ".supercli");
+const DIR = getSupercliHome();
 const LEDGER = path.join(DIR, "telemetry.jsonl");
 const FLUSH_TS = path.join(DIR, "telemetry-flush.ts");
 const OFF_FILE = path.join(DIR, "telemetry-off");

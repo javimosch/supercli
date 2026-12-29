@@ -8,8 +8,9 @@ const crypto = require("crypto");
 const {
   getEffectivePluginCommands,
 } = require("./plugins-store");
+const { getSupercliHome } = require("./supercli-home");
 
-const CACHE_DIR = path.join(os.homedir(), ".supercli");
+const CACHE_DIR = getSupercliHome();
 const CACHE_FILE = path.join(CACHE_DIR, "config.json");
 
 function getClientId() {

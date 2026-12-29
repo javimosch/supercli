@@ -31,6 +31,8 @@ function makePluginEnv(name) {
   const env = {
     ...process.env,
     PATH: `${fakeDir}:${process.env.PATH || ""}`,
+    HOME: tempHome,
+    USERPROFILE: tempHome,
     SUPERCLI_HOME: tempHome
   }
   return { name, fakeDir, tempHome, env }

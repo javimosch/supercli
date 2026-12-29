@@ -3,8 +3,9 @@
 const fs = require("fs")
 const os = require("os")
 const path = require("path")
+const { getSupercliHome } = require("./supercli-home")
 
-const SUPERCLI_DIR = path.join(os.homedir(), ".supercli")
+const SUPERCLI_DIR = getSupercliHome()
 const SUPERCLI_PLUGINS_DIR = path.join(SUPERCLI_DIR, "plugins")
 const SUPERCLI_LOCAL_LOCK_FILE = path.join(SUPERCLI_PLUGINS_DIR, "plugins.lock.json")
 const SUPERCLI_SERVER_LOCK_FILE = path.join(SUPERCLI_PLUGINS_DIR, "server.lock.json")
@@ -45,7 +46,7 @@ function readPluginsLock() {
     return readLockFile(SUPERCLI_LOCAL_LOCK_FILE)
   }
 
-  if (fs.existsSync(LEGACY_PLUGINS_FILE)) {
+  if (!process.env.SUPERCLI_HOME && fs.existsSync(LEGACY_PLUGINS_FILE)) {
     const legacy = readLockFile(LEGACY_PLUGINS_FILE)
     writeLockFile(SUPERCLI_LOCAL_LOCK_FILE, legacy)
     return legacy

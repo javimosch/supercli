@@ -7,8 +7,9 @@ const net = require("net");
 const path = require("path");
 const os = require("os");
 const { spawn } = require("child_process");
+const { getSupercliHome } = require("./supercli-home");
 
-const SOCKET_PATH = path.join(os.homedir(), ".supercli", "mcp-daemon.sock");
+const SOCKET_PATH = path.join(getSupercliHome(), "mcp-daemon.sock");
 const DAEMON_SCRIPT = path.join(__dirname, "mcp-daemon.js");
 
 let nextRequestId = 1;

@@ -9,10 +9,10 @@
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
-const os = require("os");
 const crypto = require("crypto");
+const { getSupercliHome } = require("./supercli-home");
 
-const SUPERCLI_DIR = path.join(os.homedir(), ".supercli");
+const SUPERCLI_DIR = getSupercliHome();
 const PID_FILE = path.join(SUPERCLI_DIR, "daemon.pid");
 const TOKEN_FILE = path.join(SUPERCLI_DIR, "shutdown.token");
 const STATS_FILE = path.join(SUPERCLI_DIR, "daemon-stats.json");

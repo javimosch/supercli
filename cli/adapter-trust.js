@@ -10,12 +10,12 @@
 
 const fs = require("fs")
 const path = require("path")
-const os = require("os")
 const crypto = require("crypto")
+const { getSupercliHome } = require("./supercli-home")
 
 const SAFE_NAME = /^[A-Za-z0-9_-][A-Za-z0-9._-]*$/
 
-const storeFile = () => path.join(os.homedir(), ".supercli", "trusted-adapters.json")
+const storeFile = () => path.join(getSupercliHome(), "trusted-adapters.json")
 const digest = (source) => crypto.createHash("sha256").update(source).digest("hex")
 
 function fail(code, type, message, suggestions = []) {
@@ -23,7 +23,7 @@ function fail(code, type, message, suggestions = []) {
 }
 
 function adapterDirs() {
-  return [path.join(process.cwd(), ".supercli", "adapters"), path.join(os.homedir(), ".supercli", "adapters")]
+  return [path.join(process.cwd(), ".supercli", "adapters"), path.join(getSupercliHome(), "adapters")]
 }
 
 /** The file that would run for this name: the project folder wins over home. */
