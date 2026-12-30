@@ -1,0 +1,92 @@
+{
+  "name": "healthvietnam",
+  "version": "1.2.0",
+  "description": "Health Vietnam \u2014 60 clinical calculators, 52 health quizzes, and 134,700+ Vietnam medical facilities via zero-auth HTTP MCP (Zero-PHI educational reference).",
+  "source": "https://github.com/healthvietnam/healthvietnam.com",
+  "checks": [
+    {
+      "type": "binary",
+      "name": "node"
+    }
+  ],
+  "install_guidance": {
+    "plugin": "healthvietnam",
+    "binary": "node",
+    "check": "node -v",
+    "install_steps": [
+      "Zero-auth remote Streamable HTTP MCP (no API key required)",
+      "supercli plugins install ./plugins/healthvietnam --on-conflict replace --json",
+      "Test: supercli healthvietnam mcp info --json"
+    ]
+  },
+  "server_resources": {
+    "mcp": [
+      {
+        "name": "healthvietnam",
+        "url": "https://healthvietnam.com/mcp",
+        "stateful": false,
+        "timeout_ms": 15000
+      }
+    ]
+  },
+  "learn": {
+    "file": "skills/quickstart/SKILL.md"
+  },
+  "commands": [
+    {
+      "namespace": "healthvietnam",
+      "resource": "mcp",
+      "action": "info",
+      "description": "Fetch Health Vietnam MCP server metadata and tool list",
+      "adapter": "http",
+      "adapterConfig": {
+        "url": "https://healthvietnam.com/mcp",
+        "method": "GET",
+        "headers": {
+          "Accept": "application/json",
+          "User-Agent": "supercli-healthvietnam/1.2.0 (+https://healthvietnam.com/mcp)"
+        }
+      },
+      "args": []
+    },
+    {
+      "namespace": "healthvietnam",
+      "resource": "mcp",
+      "action": "call",
+      "description": "Call any read-only Health Vietnam MCP tool via JSON-RPC POST",
+      "adapter": "http",
+      "adapterConfig": {
+        "url": "https://healthvietnam.com/mcp",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json, text/event-stream",
+          "User-Agent": "supercli-healthvietnam/1.2.0 (+https://healthvietnam.com/mcp)"
+        },
+        "bodyTemplate": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "{{tool}}",
+            "arguments": "{{arguments}}"
+          }
+        }
+      },
+      "args": [
+        {
+          "name": "tool",
+          "type": "string",
+          "required": true,
+          "description": "MCP tool name (e.g. recommend_clinical_tools, calculate_health_metric, search_medical_guides)"
+        },
+        {
+          "name": "arguments",
+          "type": "string",
+          "required": true,
+          "description": "JSON string of tool arguments"
+        }
+      ]
+    }
+  ]
+}
